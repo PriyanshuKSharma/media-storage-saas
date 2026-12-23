@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { Github, Linkedin, Globe, ArrowUpRight } from "lucide-react";
 import NebulaLogo from "@/components/NebulaLogo";
+import MadeInIndiaBadge from "@/components/MadeInIndiaBadge";
 
 const footerGroups = [
   {
@@ -67,9 +68,12 @@ export default function SiteFooter() {
               reliable delivery and governed scale.
             </p>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              All Systems Operational
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                All Systems Operational
+              </div>
+              <MadeInIndiaBadge />
             </div>
 
             <div className="flex items-center gap-2 pt-1">
