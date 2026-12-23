@@ -464,10 +464,10 @@ function DriveWorkspaceInner() {
     100,
     Math.round((stats.totalCompressedBytes / stats.quotaBytes) * 1000) / 10
   );
-  const estMonthlyUsd = (
+  const estMonthlyInr = Math.round(
     (stats.totalCompressedBytes / (1024 * 1024 * 1024)) *
-    0.023
-  ).toFixed(2);
+    0.44 * 84
+  ).toLocaleString("en-IN");
 
   return (
     <div
@@ -588,7 +588,7 @@ function DriveWorkspaceInner() {
             <Sparkles className="w-4 h-4 text-indigo-500" />
           </div>
           <p className="mt-2 text-2xl font-semibold font-mono tabular-nums tracking-tight">
-            ${estMonthlyUsd}
+            ₹{estMonthlyInr}
             <span className="text-xs font-normal text-zinc-500">/mo</span>
           </p>
           <p className="mt-1 text-xs text-indigo-600 dark:text-indigo-400 group-hover:underline">
