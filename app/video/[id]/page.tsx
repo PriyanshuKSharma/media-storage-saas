@@ -1,7 +1,7 @@
 import Link from "next/link";
 import NebulaLogo from "@/components/NebulaLogo";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Download, Film, Clock, HardDrive } from "lucide-react";
+import { ArrowLeft, Download, Clock, HardDrive } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import {
   calcSavingsPercent,
