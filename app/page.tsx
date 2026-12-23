@@ -14,8 +14,6 @@ import {
   HardDrive,
   Link2,
   DollarSign,
-  Sun,
-  Moon,
   Check,
   CheckCircle2,
   ArrowUpRight,
@@ -23,7 +21,7 @@ import {
   Crown,
   ChevronDown,
 } from "lucide-react";
-import { useTheme } from "@/components/ThemeProvider";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 import {
   SubscriptionPlanId,
   formatPlanPrice,
@@ -119,9 +117,8 @@ const planIcons: Record<SubscriptionPlanId, React.ReactNode> = {
 };
 
 export default function LandingPage() {
-  const { theme, toggleTheme } = useTheme();
   const { isLoaded, isSignedIn, user } = useUser();
-  const [currency, setCurrency] = useState<"usd" | "inr">("usd");
+  const [currency, setCurrency] = useState<"usd" | "inr">("inr");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
@@ -175,18 +172,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
+            <ThemeSwitcher />
             {isLoaded && isSignedIn ? (
               <div className="flex items-center gap-2.5">
                 <Link
