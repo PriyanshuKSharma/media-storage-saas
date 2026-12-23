@@ -3,10 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { useUser, UserButton } from "@clerk/nextjs";
-import { Moon, Sun, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import NebulaLogo from "@/components/NebulaLogo";
 import SiteFooter from "@/components/SiteFooter";
-import { useTheme } from "@/components/ThemeProvider";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 
 interface PublicInfoLayoutProps {
   eyebrow: string;
@@ -48,7 +48,6 @@ export default function PublicInfoLayout({
   icon,
   children,
 }: PublicInfoLayoutProps) {
-  const { theme, toggleTheme } = useTheme();
   const { isLoaded, isSignedIn } = useUser();
   const style = accentStyles[accent];
 
@@ -81,18 +80,7 @@ export default function PublicInfoLayout({
             >
               Pricing
             </Link>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
+            <ThemeSwitcher />
             {isLoaded && isSignedIn ? (
               <UserButton afterSignOutUrl="/" />
             ) : (
