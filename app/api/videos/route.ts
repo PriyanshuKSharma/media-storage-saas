@@ -1,0 +1,91 @@
+import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
+import { prisma } from "@/lib/prisma";
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const query = searchParams.get("q")?.trim() || "";
+    const mineOnly = searchParams.get("mine") === "true";
+
+    let userId: string | null = null;
+    if (mineOnly) {
+      const session = await auth();
+      userId = session.userId;
+      if (!userId) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+    }
+
+    const videos = await prisma.video.findMany({
+      where: {
+        ...(mineOnly && userId ? { userId } : {}),
+        ...(query
+          ? {
+              OR: [
+                { title: { contains: query, mode: "insensitive" } },
+                { description: { contains: query, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    return NextResponse.json(videos);
+  } catch (error) {
+    console.error("Error fetching videos:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch videos" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = (await request.json()) as {
+      title?: string;
+      description?: string;
+      publicId?: string;
+      url?: string;
+      originalSize?: string | number;
+      compressedSize?: string | number;
+      duration?: number;
+    };
+
+    const title = body.title?.trim();
+    if (!title || !body.publicId || !body.url) {
+      return NextResponse.json(
+        { error: "Missing required video metadata (title, publicId, url)." },
+        { status: 400 }
+      );
+    }
+
+    const video = await prisma.video.create({
+      data: {
+        title,
+        description: body.description?.trim() || null,
+        publicId: body.publicId,
+        url: body.url,
+        originalSize: String(body.originalSize ?? 0),
+        compressedSize: String(body.compressedSize ?? body.originalSize ?? 0),
+        duration: Number(body.duration ?? 0),
+        userId,
+      },
+    });
+
+    return NextResponse.json(video, { status: 201 });
+  } catch (error) {
+    console.error("Error saving video metadata:", error);
+    return NextResponse.json(
+      { error: "Failed to save video metadata" },
+      { status: 500 }
+    );
+  }
+}
