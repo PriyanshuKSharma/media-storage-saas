@@ -1,28 +1,32 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Manrope, IBM_Plex_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import "./globals.css";
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Nebula Vault — Cloud Media Compression & Social Studio",
+    default: "Nebula Vault — Global Cloud Drive by Nebula",
     template: "%s | Nebula Vault",
   },
   description:
-    "Upload, compress, and distribute high-efficiency cloud video and AI-cropped social media assets at edge speed.",
+    "Global personal and team cloud drive by Nebula. Direct 100 MB edge uploads, nested folders, FinOps storage costing, and AI-cropped social media studio.",
+  icons: {
+    icon: "/nebula-logo.svg",
+  },
 };
 
 const themeInitScript = `
@@ -46,7 +50,7 @@ export default function RootLayout({
       <html
         lang="en"
         suppressHydrationWarning
-        className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+        className={`${manrope.variable} ${ibmPlexMono.variable} dark`}
       >
         <head>
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
