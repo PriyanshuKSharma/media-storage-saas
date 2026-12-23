@@ -91,11 +91,19 @@ export async function GET(
       return NextResponse.json({ error: "File not found" }, { status: 404 });
     }
 
-    if (!item.isPublic) {
-      const { userId } = await auth();
-      if (!userId || userId !== item.userId) {
-        return NextResponse.json({ error: "Private file" }, { status: 403 });
-      }
+    const { userId } = await auth();
+    const isOwner = Boolean(userId && userId === item.userId);
+
+    if (!item.isPublic && !isOwner) {
+      return NextResponse.json({ error: "Private file" }, { status: 403 });
+    }
+
+    const isDownloadReq = request.nextUrl.searchParams.get("download") === "1";
+    if (isDownloadReq && !isOwner && (item.shareRole || "viewer") === "viewer") {
+      return NextResponse.json(
+        { error: "Downloads are disabled on this Read-Only shared link" },
+        { status: 403 }
+      );
     }
 
     const range = request.headers.get("range");
