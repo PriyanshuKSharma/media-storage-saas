@@ -18,8 +18,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
-  Sun,
-  Moon,
   LogIn,
   Plus,
   DollarSign,
@@ -32,9 +30,10 @@ import {
 } from "lucide-react";
 import { getSubscriptionPlan, isSubscriptionPlanId } from "@/lib/subscriptionPlans";
 import { formatBytes } from "@/lib/format";
-import { useTheme } from "@/components/ThemeProvider";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 import CommandPalette from "@/components/CommandPalette";
 import NebulaLogo from "@/components/NebulaLogo";
+import MadeInIndiaBadge from "@/components/MadeInIndiaBadge";
 
 const driveNavItems = [
   { href: "/home", view: "global", icon: Globe, label: "Global Drive" },
@@ -65,7 +64,6 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
 
   const { signOut } = useClerk();
   const { user, isLoaded } = useUser();
-  const { theme, toggleTheme } = useTheme();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -404,25 +402,14 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
               </kbd>
             </button>
 
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
-              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-4 h-4" />
-              ) : (
-                <Moon className="w-4 h-4" />
-              )}
-            </button>
+            <ThemeSwitcher />
           </div>
         </header>
 
         <main className="flex-1 overflow-y-auto flex flex-col">
           <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">{children}</div>
           <footer className="mt-auto border-t border-zinc-200/80 dark:border-zinc-800/80 px-4 sm:px-6 lg:px-8 py-4 text-[11px] text-zinc-500 dark:text-zinc-400 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span>© 2026 Nebula Cloud Platform · Nebula Vault Global Drive</span>
+            <div className="flex flex-wrap items-center gap-2.5"><span>© 2026 Nebula Cloud Platform · Nebula Vault Global Drive</span><MadeInIndiaBadge compact /></div>
             <div className="flex flex-wrap items-center gap-4">
               <Link href="/pricing" className="hover:text-indigo-500 transition-colors">
                 Pricing
