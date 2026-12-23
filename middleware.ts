@@ -7,11 +7,14 @@ const isPublicRoute = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/video/(.*)",
+  "/f/(.*)",
 ]);
 
 const isPublicApiRoute = createRouteMatcher([
   "/api/health",
   "/api/videos(.*)",
+  "/api/drive(.*)",
+  "/api/folders(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
@@ -22,15 +25,12 @@ export default clerkMiddleware(async (auth, req) => {
     currentUrl.pathname.startsWith("/sign-in") ||
     currentUrl.pathname.startsWith("/sign-up");
 
-  // Redirect signed-in users away from auth pages to the dashboard
   if (userId && isAuthPage) {
     return NextResponse.redirect(new URL("/home", req.url));
   }
 
-  // Protect non-public routes
   if (!userId) {
     if (isApiRequest) {
-      // Allow public GETs to /api/videos and /api/health; protect mutations
       const isPublicGet = isPublicApiRoute(req) && req.method === "GET";
       if (!isPublicGet) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
