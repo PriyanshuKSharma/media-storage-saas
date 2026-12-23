@@ -20,6 +20,7 @@ import {
   Lock,
   Play,
   Loader2,
+  Copy,
 } from "lucide-react";
 import { VaultItem } from "@/types";
 import {
@@ -41,6 +42,10 @@ interface DriveItemCardProps {
   onToggleStar: (item: VaultItem) => Promise<void>;
   onTrashToggle: (item: VaultItem) => Promise<void>;
   onDeleteForever?: (item: VaultItem) => Promise<void>;
+  selected?: boolean;
+  onToggleSelect?: (item: VaultItem) => void;
+  onDuplicate?: (item: VaultItem) => Promise<void>;
+  onTogglePublic?: (item: VaultItem) => Promise<void>;
 }
 
 function CategoryIcon({
@@ -67,6 +72,10 @@ export default function DriveItemCard({
   onToggleStar,
   onTrashToggle,
   onDeleteForever,
+  selected = false,
+  onToggleSelect,
+  onDuplicate,
+  onTogglePublic,
 }: DriveItemCardProps) {
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -103,9 +112,19 @@ export default function DriveItemCard({
     return (
       <div
         onClick={() => onOpen(item)}
-        className="group cursor-pointer grid grid-cols-12 items-center gap-3 px-4 py-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800/90 bg-white dark:bg-[#111114] hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50/70 dark:hover:bg-[#16161A] transition-colors"
+        className={`group cursor-pointer grid grid-cols-12 items-center gap-3 px-4 py-2.5 rounded-xl border transition-colors ${selected ? "border-indigo-500 bg-indigo-500/10" : "border-zinc-200/80 dark:border-zinc-800/90 bg-white dark:bg-[#111114] hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-50/70 dark:hover:bg-[#16161A]"}`}
       >
-        <div className="col-span-6 sm:col-span-5 flex items-center gap-3 min-w-0">
+        <div className="col-span-6 sm:col-span-5 flex items-center gap-2.5 min-w-0">
+          {onToggleSelect && (
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={() => onToggleSelect(item)}
+              onClick={(e) => e.stopPropagation()}
+              aria-label={`Select ${item.name}`}
+              className="h-3.5 w-3.5 rounded border-zinc-300 dark:border-zinc-700 text-indigo-600 focus:ring-indigo-500 shrink-0"
+            />
+          )}
           <div className="w-9 h-9 rounded-lg overflow-hidden bg-zinc-100 dark:bg-[#18181B] border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-center shrink-0 text-zinc-500">
             {thumbUrl && !imgError ? (
               <img
@@ -186,6 +205,24 @@ export default function DriveItemCard({
               <Share2 className="w-3.5 h-3.5" />
             )}
           </button>
+          {isOwner && !item.isTrashed && onDuplicate && (
+            <button
+              onClick={() => onDuplicate(item)}
+              className="p-1.5 rounded-md text-zinc-400 hover:text-indigo-500 hover:bg-indigo-500/10"
+              title="Make a copy"
+            >
+              <Copy className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {isOwner && !item.isTrashed && onTogglePublic && (
+            <button
+              onClick={() => onTogglePublic(item)}
+              className="p-1.5 rounded-md text-zinc-400 hover:text-emerald-500 hover:bg-emerald-500/10"
+              title={item.isPublic ? "Switch to Private" : "Share to Global Drive"}
+            >
+              {item.isPublic ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+            </button>
+          )}
           <button
             onClick={handleDownloadClick}
             disabled={downloading}
@@ -235,7 +272,7 @@ export default function DriveItemCard({
   return (
     <article
       onClick={() => onOpen(item)}
-      className="group cursor-pointer flex flex-col rounded-xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#111114] overflow-hidden hover:border-zinc-300 dark:hover:border-zinc-700 transition-all"
+      className={`group cursor-pointer flex flex-col rounded-xl border bg-white dark:bg-[#111114] overflow-hidden transition-all ${selected ? "border-indigo-500 ring-2 ring-indigo-500/25" : "border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"}`}
     >
       {/* Visual Preview Surface */}
       <div className="relative aspect-[16/10] w-full bg-zinc-100 dark:bg-[#18181B] overflow-hidden flex items-center justify-center">
@@ -266,6 +303,22 @@ export default function DriveItemCard({
         )}
 
         {/* Top Left Visibility Badge */}
+        {onToggleSelect && (
+          <label
+            onClick={(e) => e.stopPropagation()}
+            className={`absolute top-2 right-2 z-20 inline-flex items-center justify-center w-6 h-6 rounded-md bg-black/65 backdrop-blur-xs cursor-pointer transition-opacity ${
+              selected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={() => onToggleSelect(item)}
+              aria-label={`Select ${item.name}`}
+              className="h-3.5 w-3.5 rounded border-white/40 text-indigo-500 focus:ring-0"
+            />
+          </label>
+        )}
         <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-mono backdrop-blur-xs">
           {item.isPublic ? (
             <>
@@ -349,6 +402,24 @@ export default function DriveItemCard({
                 <Share2 className="w-3.5 h-3.5" />
               )}
             </button>
+            {isOwner && !item.isTrashed && onDuplicate && (
+              <button
+                onClick={() => onDuplicate(item)}
+                className="p-1.5 rounded-md text-zinc-400 hover:text-indigo-500 hover:bg-indigo-500/10"
+                title="Make a copy"
+              >
+                <Copy className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {isOwner && !item.isTrashed && onTogglePublic && (
+              <button
+                onClick={() => onTogglePublic(item)}
+                className="p-1.5 rounded-md text-zinc-400 hover:text-emerald-500 hover:bg-emerald-500/10"
+                title={item.isPublic ? "Switch to Private" : "Share to Global Drive"}
+              >
+                {item.isPublic ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+              </button>
+            )}
             <button
               onClick={handleDownloadClick}
               disabled={downloading}
