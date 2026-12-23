@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Download,
-  Film,
   Clock,
   HardDrive,
   FileText,
