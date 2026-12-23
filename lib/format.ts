@@ -32,20 +32,46 @@ export function calcSavingsPercent(
   return Math.max(0, Math.min(99, pct));
 }
 
+export function getFileExtension(filename = ""): string {
+  const parts = filename.toLowerCase().split(".");
+  return parts.length > 1 ? parts.pop() || "" : "";
+}
+
 export function detectFileCategory(mimeType: string, filename = ""): FileCategory {
   const mime = mimeType.toLowerCase();
-  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+  const ext = getFileExtension(filename);
 
-  if (mime.startsWith("video/") || ["mp4", "mov", "webm", "mkv", "avi"].includes(ext)) {
+  if (
+    mime.startsWith("video/") ||
+    ["mp4", "mov", "webm", "mkv", "avi", "m4v", "ogv", "3gp", "flv", "wmv", "ts"].includes(ext)
+  ) {
     return "video";
   }
   if (
     mime.startsWith("image/") ||
-    ["png", "jpg", "jpeg", "webp", "gif", "svg", "avif"].includes(ext)
+    [
+      "png",
+      "jpg",
+      "jpeg",
+      "webp",
+      "gif",
+      "svg",
+      "avif",
+      "bmp",
+      "ico",
+      "heic",
+      "heif",
+      "tif",
+      "tiff",
+      "psd",
+    ].includes(ext)
   ) {
     return "image";
   }
-  if (mime.startsWith("audio/") || ["mp3", "wav", "ogg", "m4a", "flac"].includes(ext)) {
+  if (
+    mime.startsWith("audio/") ||
+    ["mp3", "wav", "ogg", "m4a", "flac", "aac", "wma", "opus", "aiff", "amr"].includes(ext)
+  ) {
     return "audio";
   }
   if (
@@ -54,7 +80,7 @@ export function detectFileCategory(mimeType: string, filename = ""): FileCategor
     mime.includes("rar") ||
     mime.includes("7z") ||
     mime.includes("gzip") ||
-    ["zip", "tar", "gz", "rar", "7z"].includes(ext)
+    ["zip", "tar", "gz", "rar", "7z", "bz2", "xz"].includes(ext)
   ) {
     return "archive";
   }
@@ -67,7 +93,45 @@ export function detectFileCategory(mimeType: string, filename = ""): FileCategor
     mime.includes("presentation") ||
     mime.includes("powerpoint") ||
     mime.startsWith("text/") ||
-    ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "csv", "json"].includes(ext)
+    [
+      "pdf",
+      "doc",
+      "docx",
+      "rtf",
+      "odt",
+      "xls",
+      "xlsx",
+      "xlsm",
+      "xlsb",
+      "ods",
+      "csv",
+      "tsv",
+      "ppt",
+      "pptx",
+      "odp",
+      "txt",
+      "md",
+      "markdown",
+      "json",
+      "xml",
+      "yaml",
+      "yml",
+      "html",
+      "css",
+      "js",
+      "ts",
+      "tsx",
+      "jsx",
+      "py",
+      "java",
+      "c",
+      "cpp",
+      "sql",
+      "sh",
+      "log",
+      "ini",
+      "toml",
+    ].includes(ext)
   ) {
     return "document";
   }
@@ -90,6 +154,18 @@ export function getOptimizedVideoUrl(publicId: string, fallbackUrl?: string): st
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
   if (!cloudName || !publicId) return fallbackUrl || "";
   return `https://res.cloudinary.com/${cloudName}/video/upload/q_auto,f_mp4/${publicId}.mp4`;
+}
+
+export function getOptimizedAudioUrl(publicId: string, fallbackUrl?: string): string {
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  if (!cloudName || !publicId) return fallbackUrl || "";
+  return `https://res.cloudinary.com/${cloudName}/video/upload/f_mp3/${publicId}.mp3`;
+}
+
+export function getOptimizedImageUrl(publicId: string, fallbackUrl?: string): string {
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  if (!cloudName || !publicId) return fallbackUrl || "";
+  return `https://res.cloudinary.com/${cloudName}/image/upload/q_auto,f_auto/${publicId}`;
 }
 
 export function getImageThumbnailUrl(publicId: string, fallbackUrl?: string): string {
