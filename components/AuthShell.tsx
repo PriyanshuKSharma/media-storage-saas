@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import NebulaLogo from "@/components/NebulaLogo";
 import {
-  Film,
   ArrowLeft,
   Sun,
   Moon,
