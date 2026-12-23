@@ -33,11 +33,13 @@ import {
 } from "lucide-react";
 import DriveItemCard from "@/components/DriveItemCard";
 import FilePreviewModal from "@/components/FilePreviewModal";
+import ShareModal from "@/components/ShareModal";
 import {
   CloudinarySignResponse,
   DriveStats,
   FileCategory,
   Folder,
+  ShareRole,
   VaultItem,
 } from "@/types";
 import {
@@ -107,6 +109,7 @@ function DriveWorkspaceInner() {
   const [dragOverlay, setDragOverlay] = useState(false);
   const [uploadQueue, setUploadQueue] = useState<UploadJob[]>([]);
   const [activeItem, setActiveItem] = useState<VaultItem | null>(null);
+  const [shareItem, setShareItem] = useState<VaultItem | null>(null);
 
   const [folderModalOpen, setFolderModalOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState("");
@@ -274,7 +277,7 @@ function DriveWorkspaceInner() {
           width: uploadRes.data.width ?? null,
           height: uploadRes.data.height ?? null,
           folderId: urlFolderId,
-          isPublic: true,
+          isPublic: false,
         });
 
         setUploadQueue((prev) =>
@@ -303,7 +306,7 @@ function DriveWorkspaceInner() {
       await axios.post("/api/folders", {
         name: trimmed,
         parentId: urlFolderId,
-        isPublic: true,
+        isPublic: false,
       });
       setNewFolderName("");
       setFolderModalOpen(false);
@@ -337,6 +340,7 @@ function DriveWorkspaceInner() {
       name: string;
       isStarred: boolean;
       isPublic: boolean;
+      shareRole: ShareRole | string;
       isTrashed: boolean;
       folderId: string | null;
     }>
@@ -1005,6 +1009,7 @@ function DriveWorkspaceInner() {
                       onToggleSelect={handleToggleSelect}
                       onDuplicate={handleDuplicateItem}
                       onTogglePublic={handleTogglePublicItem}
+                      onShare={(it) => setShareItem(it)}
                     />
                   ))}
                 </div>
@@ -1038,6 +1043,7 @@ function DriveWorkspaceInner() {
                       onToggleSelect={handleToggleSelect}
                       onDuplicate={handleDuplicateItem}
                       onTogglePublic={handleTogglePublicItem}
+                      onShare={(it) => setShareItem(it)}
                     />
                   ))}
                 </div>
@@ -1152,6 +1158,19 @@ function DriveWorkspaceInner() {
         onDownload={handleDownload}
         onUpdate={handleUpdateItem}
         onDeleteForever={handleDeleteForever}
+        onOpenShare={(it) => setShareItem(it)}
+      />
+
+      <ShareModal
+        item={shareItem}
+        isOwner={Boolean(user && shareItem && user.id === shareItem.userId)}
+        onClose={() => setShareItem(null)}
+        onSave={async (id, patch) => {
+          await handleUpdateItem(id, patch);
+          setShareItem((prev) =>
+            prev && prev.id === id ? { ...prev, ...patch } : prev
+          );
+        }}
       />
     </div>
   );
