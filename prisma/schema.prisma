@@ -23,3 +23,52 @@ model Video {
   @@index([userId])
   @@index([createdAt])
 }
+
+model Folder {
+  id        String      @id @default(cuid())
+  name      String
+  color     String      @default("indigo")
+  parentId  String?
+  parent    Folder?     @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  Folder[]    @relation("FolderTree")
+  items     VaultItem[]
+  userId    String
+  isPublic  Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([parentId])
+}
+
+model VaultItem {
+  id             String    @id @default(cuid())
+  name           String
+  description    String?
+  mimeType       String    @default("application/octet-stream")
+  category       String    @default("other") // video | image | document | audio | archive | other
+  resourceType   String    @default("raw")   // video | image | raw
+  publicId       String
+  url            String
+  originalSize   String    @default("0")
+  compressedSize String    @default("0")
+  duration       Float     @default(0)
+  width          Int?
+  height         Int?
+  folderId       String?
+  folder         Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  userId         String
+  isStarred      Boolean   @default(false)
+  isTrashed      Boolean   @default(false)
+  trashedAt      DateTime?
+  isPublic       Boolean   @default(true)
+  downloads      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([folderId])
+  @@index([category])
+  @@index([isTrashed])
+  @@index([createdAt])
+}
