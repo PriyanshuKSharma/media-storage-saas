@@ -12,7 +12,6 @@ import {
   Trash2,
   Upload,
   Share2,
-  Film,
   LogOut,
   Menu,
   X,
@@ -24,9 +23,14 @@ import {
   LogIn,
   Plus,
   DollarSign,
+  Link2,
+  Activity,
+  BookOpen,
+  Settings,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import CommandPalette from "@/components/CommandPalette";
+import NebulaLogo from "@/components/NebulaLogo";
 
 const driveNavItems = [
   { href: "/home", view: "global", icon: Globe, label: "Global Drive" },
@@ -36,10 +40,17 @@ const driveNavItems = [
   { href: "/home?view=trash", view: "trash", icon: Trash2, label: "Trash" },
 ];
 
+const opsNavItems = [
+  { href: "/connect", icon: Link2, label: "Connect Drive" },
+  { href: "/storage", icon: DollarSign, label: "Storage & Costing" },
+  { href: "/activity", icon: Activity, label: "Activity Log" },
+];
+
 const studioNavItems = [
   { href: "/video-upload", icon: Upload, label: "Video Compression" },
   { href: "/social-share", icon: Share2, label: "Social Studio" },
-  { href: "/storage", icon: DollarSign, label: "Storage & Costing" },
+  { href: "/docs", icon: BookOpen, label: "Documentation" },
+  { href: "/settings", icon: Settings, label: "Settings" },
 ];
 
 function AppShellInner({ children }: { children: React.ReactNode }) {
@@ -80,9 +91,13 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   };
 
   let headerTitle = "Global Drive";
-  if (pathname === "/video-upload") headerTitle = "Video Compression";
-  else if (pathname === "/social-share") headerTitle = "Social Share Studio";
+  if (pathname === "/connect") headerTitle = "Connect & Sync Drive";
   else if (pathname === "/storage") headerTitle = "Storage & FinOps Costing";
+  else if (pathname === "/activity") headerTitle = "Vault Activity Log";
+  else if (pathname === "/video-upload") headerTitle = "Video Compression";
+  else if (pathname === "/social-share") headerTitle = "Social Share Studio";
+  else if (pathname === "/docs") headerTitle = "Documentation";
+  else if (pathname === "/settings") headerTitle = "Workspace Settings";
   else if (pathname === "/home") {
     const found = driveNavItems.find((i) => i.view === activeView);
     headerTitle = found ? found.label : "Global Drive";
@@ -97,29 +112,27 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Drive Sidebar */}
+      {/* Nebula Suite Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#111114] transition-all duration-200 lg:static ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         } ${collapsed ? "w-[68px]" : "w-64"}`}
       >
-        {/* Brand Header */}
-        <div className="h-14 flex items-center justify-between px-3.5 border-b border-zinc-200/80 dark:border-zinc-800 shrink-0">
+        {/* Unified Nebula Parent Brand Header */}
+        <div className="h-15 flex items-center justify-between px-3.5 border-b border-zinc-200/80 dark:border-zinc-800 shrink-0">
           <Link
             href="/"
-            className="flex items-center gap-2.5 min-w-0"
+            className="flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity"
             title="Nebula Vault"
           >
-            <span className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
-              <Film className="w-4 h-4" />
-            </span>
+            <NebulaLogo size={34} className="shrink-0" />
             {!collapsed && (
               <div className="min-w-0">
                 <span className="font-semibold tracking-tight text-sm block truncate">
                   Nebula Vault
                 </span>
-                <span className="text-[10px] font-mono text-zinc-500 block">
-                  Global Cloud Drive
+                <span className="text-[10px] font-mono uppercase tracking-[0.12em] text-zinc-500 block">
+                  Global Drive Console
                 </span>
               </div>
             )}
@@ -149,11 +162,11 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
 
-        {/* Drive Views */}
+        {/* Multi-Section Navigation */}
         <nav className="flex-1 overflow-y-auto px-2.5 pb-4 space-y-5">
           <div className="space-y-0.5">
             {!collapsed && (
-              <p className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+              <p className="px-3 pb-1 text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-400">
                 Drive
               </p>
             )}
@@ -181,8 +194,36 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
 
           <div className="space-y-0.5">
             {!collapsed && (
-              <p className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                Studio Tools
+              <p className="px-3 pb-1 text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-400">
+                Connect & FinOps
+              </p>
+            )}
+            {opsNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  title={collapsed ? item.label : undefined}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                    active
+                      ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+                  } ${collapsed ? "justify-center px-0" : ""}`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="space-y-0.5">
+            {!collapsed && (
+              <p className="px-3 pb-1 text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-400">
+                Studio & System
               </p>
             )}
             {studioNavItems.map((item) => {
