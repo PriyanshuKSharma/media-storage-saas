@@ -16,7 +16,7 @@ export async function ensureDriveSchema(): Promise<void> {
       "color" TEXT NOT NULL DEFAULT 'indigo',
       "parentId" TEXT,
       "userId" TEXT NOT NULL,
-      "isPublic" BOOLEAN NOT NULL DEFAULT true,
+      "isPublic" BOOLEAN NOT NULL DEFAULT false,
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT "Folder_pkey" PRIMARY KEY ("id")
@@ -43,7 +43,8 @@ export async function ensureDriveSchema(): Promise<void> {
       "isStarred" BOOLEAN NOT NULL DEFAULT false,
       "isTrashed" BOOLEAN NOT NULL DEFAULT false,
       "trashedAt" TIMESTAMP(3),
-      "isPublic" BOOLEAN NOT NULL DEFAULT true,
+      "isPublic" BOOLEAN NOT NULL DEFAULT false,
+      "shareRole" TEXT NOT NULL DEFAULT 'viewer',
       "downloads" INTEGER NOT NULL DEFAULT 0,
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -57,7 +58,7 @@ export async function ensureDriveSchema(): Promise<void> {
       "userId" TEXT NOT NULL,
       "planId" TEXT NOT NULL DEFAULT 'basic',
       "theme" TEXT NOT NULL DEFAULT 'dark',
-      "defaultVisibility" TEXT NOT NULL DEFAULT 'public',
+      "defaultVisibility" TEXT NOT NULL DEFAULT 'private',
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT "UserProfile_pkey" PRIMARY KEY ("id")
@@ -87,6 +88,10 @@ export async function ensureDriveSchema(): Promise<void> {
   );
   await prisma.$executeRawUnsafe(
     `CREATE INDEX IF NOT EXISTS "VaultItem_createdAt_idx" ON "VaultItem"("createdAt");`
+  );
+
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "VaultItem" ADD COLUMN IF NOT EXISTS "shareRole" TEXT NOT NULL DEFAULT 'viewer';`
   );
 
   bootstrapped = true;
