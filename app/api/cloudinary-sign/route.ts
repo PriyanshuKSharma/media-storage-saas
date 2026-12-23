@@ -17,13 +17,18 @@ export async function POST(request: NextRequest) {
     }
 
     const body = (await request.json().catch(() => ({}))) as {
-      resourceType?: "video" | "image";
+      resourceType?: "video" | "image" | "raw" | "auto";
+      scope?: "drive" | "video" | "social";
     };
-    const resourceType = body.resourceType === "image" ? "image" : "video";
-    const folder =
-      resourceType === "video" ? "nebula-vault/videos" : "nebula-vault/social";
-    const timestamp = Math.round(Date.now() / 1000);
 
+    let folder = "nebula-vault/drive";
+    if (body.scope === "social" || body.resourceType === "image") {
+      folder = body.scope === "drive" ? "nebula-vault/drive" : "nebula-vault/social";
+    } else if (body.scope === "video" || body.resourceType === "video") {
+      folder = body.scope === "drive" ? "nebula-vault/drive" : "nebula-vault/videos";
+    }
+
+    const timestamp = Math.round(Date.now() / 1000);
     const paramsToSign: Record<string, string | number> = {
       folder,
       timestamp,
