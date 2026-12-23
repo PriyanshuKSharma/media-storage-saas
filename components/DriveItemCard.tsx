@@ -46,6 +46,7 @@ interface DriveItemCardProps {
   onToggleSelect?: (item: VaultItem) => void;
   onDuplicate?: (item: VaultItem) => Promise<void>;
   onTogglePublic?: (item: VaultItem) => Promise<void>;
+  onShare?: (item: VaultItem) => void;
 }
 
 function CategoryIcon({
@@ -76,6 +77,7 @@ export default function DriveItemCard({
   onToggleSelect,
   onDuplicate,
   onTogglePublic,
+  onShare,
 }: DriveItemCardProps) {
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -91,6 +93,10 @@ export default function DriveItemCard({
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    if (onShare) {
+      onShare(item);
+      return;
+    }
     const url = `${window.location.origin}/f/${item.id}`;
     await navigator.clipboard.writeText(url);
     setCopied(true);
@@ -197,7 +203,7 @@ export default function DriveItemCard({
           <button
             onClick={handleCopy}
             className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-            title="Copy share link"
+            title="Share & permissions"
           >
             {copied ? (
               <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -394,7 +400,7 @@ export default function DriveItemCard({
             <button
               onClick={handleCopy}
               className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-              title="Copy share link"
+              title="Share & permissions"
             >
               {copied ? (
                 <Check className="w-3.5 h-3.5 text-emerald-500" />
