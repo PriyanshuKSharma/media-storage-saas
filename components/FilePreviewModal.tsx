@@ -13,10 +13,6 @@ import {
   Globe,
   Lock,
   Folder as FolderIcon,
-  FileText,
-  Music,
-  Archive,
-  File as FileIcon,
   Pencil,
   Trash2,
   RotateCcw,
@@ -26,8 +22,8 @@ import {
   calcSavingsPercent,
   formatBytes,
   formatDuration,
-  getOptimizedVideoUrl,
 } from "@/lib/format";
+import UniversalFileViewer from "@/components/UniversalFileViewer";
 
 interface FilePreviewModalProps {
   item: VaultItem | null;
@@ -81,11 +77,6 @@ export default function FilePreviewModal({
   if (!item) return null;
 
   const savings = calcSavingsPercent(item.originalSize, item.compressedSize);
-  const isPdf = item.mimeType.toLowerCase().includes("pdf") || item.name.toLowerCase().endsWith(".pdf");
-  const videoStream =
-    item.category === "video"
-      ? getOptimizedVideoUrl(item.publicId, item.url)
-      : item.url;
 
   const handleCopyShare = async () => {
     const shareUrl = `${window.location.origin}/f/${item.id}`;
@@ -134,63 +125,8 @@ export default function FilePreviewModal({
             </button>
           </div>
 
-          <div className="flex-1 min-h-[280px] sm:min-h-[420px] flex items-center justify-center p-4 overflow-hidden">
-            {item.category === "video" ? (
-              <video
-                src={videoStream}
-                controls
-                autoPlay
-                playsInline
-                className="max-h-[72vh] w-full object-contain rounded-lg"
-              />
-            ) : item.category === "image" ? (
-              <img
-                src={item.url}
-                alt={item.name}
-                className="max-h-[72vh] max-w-full object-contain rounded-lg"
-              />
-            ) : item.category === "audio" ? (
-              <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-8 text-center space-y-5">
-                <div className="w-16 h-16 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center mx-auto">
-                  <Music className="w-8 h-8" />
-                </div>
-                <p className="text-sm font-medium text-zinc-100 truncate">
-                  {item.name}
-                </p>
-                <audio src={item.url} controls className="w-full" />
-              </div>
-            ) : isPdf ? (
-              <iframe
-                src={item.url}
-                title={item.name}
-                className="w-full h-[72vh] rounded-lg bg-white"
-              />
-            ) : (
-              <div className="text-center space-y-4 p-8">
-                <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-300 flex items-center justify-center mx-auto">
-                  {item.category === "archive" ? (
-                    <Archive className="w-8 h-8" />
-                  ) : item.category === "document" ? (
-                    <FileText className="w-8 h-8" />
-                  ) : (
-                    <FileIcon className="w-8 h-8" />
-                  )}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-zinc-100">{item.name}</p>
-                  <p className="text-xs font-mono text-zinc-400 mt-1">
-                    {item.mimeType} · {formatBytes(item.compressedSize)}
-                  </p>
-                </div>
-                <button
-                  onClick={() => onDownload(item)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Download File
-                </button>
-              </div>
-            )}
+          <div className="flex-1 min-h-[280px] sm:min-h-[440px] flex items-center justify-center overflow-hidden">
+            <UniversalFileViewer item={item} heightClass="h-[72vh]" />
           </div>
         </div>
 
