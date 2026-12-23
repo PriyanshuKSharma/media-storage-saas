@@ -97,3 +97,48 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Clerk Dark-Mode Contrast & Smaller-Screen Responsiveness */
+.cl-rootBox,
+.cl-cardBox,
+.cl-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dark .cl-socialButtonsBlockButton {
+  background-color: #1d1d26 !important;
+  border-color: #3f3f46 !important;
+  color: #f4f4f5 !important;
+}
+
+.dark .cl-socialButtonsBlockButton:hover {
+  background-color: #272733 !important;
+}
+
+.dark .cl-socialButtonsBlockButtonText {
+  color: #f4f4f5 !important;
+}
+
+.dark .cl-formFieldInputShowPasswordButton {
+  color: #a1a1aa !important;
+}
+
+.dark .cl-formFieldInputShowPasswordButton:hover {
+  color: #fafafa !important;
+}
+
+.dark .cl-footerActionLink {
+  color: #818cf8 !important;
+}
+
+@media (max-width: 440px) {
+  .cl-card {
+    padding: 1.25rem !important;
+  }
+  .cl-formFieldRow {
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+  }
+}
