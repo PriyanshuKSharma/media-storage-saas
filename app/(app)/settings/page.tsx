@@ -25,7 +25,7 @@ export default function SettingsPage() {
   const { user } = useUser();
   const { theme, setTheme } = useTheme();
   const [defaultVisibility, setDefaultVisibility] = useState<"public" | "private">(
-    "public"
+    "private"
   );
   const [savedToast, setSavedToast] = useState(false);
 
