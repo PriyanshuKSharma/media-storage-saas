@@ -4,9 +4,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Search,
-  LayoutDashboard,
+  Globe,
+  HardDrive,
+  Star,
+  Trash2,
   Upload,
   Share2,
+  DollarSign,
   Sun,
   Moon,
   Home,
@@ -18,7 +22,7 @@ import { useTheme } from "@/components/ThemeProvider";
 interface CommandItem {
   id: string;
   label: string;
-  section: "Navigation" | "Actions";
+  section: "Drive" | "Studio & FinOps" | "Actions";
   shortcut?: string;
   icon: React.ComponentType<{ className?: string }>;
   onSelect: () => void;
@@ -38,25 +42,55 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const items: CommandItem[] = useMemo(
     () => [
       {
-        id: "nav-dashboard",
-        label: "Go to Media Library",
-        section: "Navigation",
-        shortcut: "G H",
-        icon: LayoutDashboard,
+        id: "nav-global",
+        label: "Open Global Drive",
+        section: "Drive",
+        shortcut: "G D",
+        icon: Globe,
         onSelect: () => router.push("/home"),
       },
       {
+        id: "nav-mydrive",
+        label: "Open My Drive",
+        section: "Drive",
+        shortcut: "G M",
+        icon: HardDrive,
+        onSelect: () => router.push("/home?view=my-drive"),
+      },
+      {
+        id: "nav-starred",
+        label: "View Starred Files",
+        section: "Drive",
+        icon: Star,
+        onSelect: () => router.push("/home?view=starred"),
+      },
+      {
+        id: "nav-trash",
+        label: "Open Trash",
+        section: "Drive",
+        icon: Trash2,
+        onSelect: () => router.push("/home?view=trash"),
+      },
+      {
+        id: "nav-storage",
+        label: "Storage & FinOps Costing",
+        section: "Studio & FinOps",
+        shortcut: "G C",
+        icon: DollarSign,
+        onSelect: () => router.push("/storage"),
+      },
+      {
         id: "nav-upload",
-        label: "Upload & Compress Video",
-        section: "Navigation",
+        label: "Video Compression Uploader",
+        section: "Studio & FinOps",
         shortcut: "G U",
         icon: Upload,
         onSelect: () => router.push("/video-upload"),
       },
       {
         id: "nav-social",
-        label: "Open Social Share Studio",
-        section: "Navigation",
+        label: "Social Share Studio",
+        section: "Studio & FinOps",
         shortcut: "G S",
         icon: Share2,
         onSelect: () => router.push("/social-share"),
@@ -64,14 +98,16 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       {
         id: "nav-landing",
         label: "View Overview Page",
-        section: "Navigation",
+        section: "Actions",
         icon: Home,
         onSelect: () => router.push("/"),
       },
       {
         id: "act-theme",
         label:
-          theme === "dark" ? "Switch to Light Mode" : "Switch to Obsidian Dark Mode",
+          theme === "dark"
+            ? "Switch to Light Mode"
+            : "Switch to Obsidian Dark Mode",
         section: "Actions",
         shortcut: "T",
         icon: theme === "dark" ? Sun : Moon,
@@ -139,7 +175,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type a command or jump to a page..."
+            placeholder="Jump to Drive views, FinOps costing, or actions..."
             className="w-full bg-transparent text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none"
           />
           <button
@@ -151,7 +187,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
           </button>
         </div>
 
-        <div className="max-h-72 overflow-y-auto p-2">
+        <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <p className="py-8 text-center text-sm text-zinc-500">
               No matching commands.
