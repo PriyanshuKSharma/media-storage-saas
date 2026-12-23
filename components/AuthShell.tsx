@@ -4,17 +4,16 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import NebulaLogo from "@/components/NebulaLogo";
+import MadeInIndiaBadge from "@/components/MadeInIndiaBadge";
 import {
   ArrowLeft,
-  Sun,
-  Moon,
   ShieldCheck,
   Zap,
   Globe,
   Sparkles,
   Clock,
 } from "lucide-react";
-import { useTheme } from "@/components/ThemeProvider";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 
 interface AuthShellProps {
   mode: "sign-in" | "sign-up";
@@ -54,7 +53,6 @@ function SessionTimeoutBanner() {
 }
 
 export default function AuthShell({ mode, children }: AuthShellProps) {
-  const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden grid grid-cols-1 lg:grid-cols-12 bg-[#FAFAFA] text-[#09090B] dark:bg-[#09090B] dark:text-[#FAFAFA]">
@@ -119,7 +117,7 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
             <ShieldCheck className="w-4 h-4" />
             25 GB Free Personal Vault
           </span>
-          <span>Edge CDN · Prisma</span>
+          <MadeInIndiaBadge compact />
         </div>
       </aside>
 
@@ -142,18 +140,7 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
             >
               {mode === "sign-in" ? "Create account" : "Sign in instead"}
             </Link>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#13131A] text-zinc-600 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors"
-              aria-label="Toggle theme"
-            >
-              {theme === "dark" ? (
-                <Sun className="w-3.5 h-3.5" />
-              ) : (
-                <Moon className="w-3.5 h-3.5" />
-              )}
-            </button>
+            <ThemeSwitcher />
           </div>
         </header>
 
