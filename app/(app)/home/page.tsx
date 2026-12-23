@@ -665,6 +665,87 @@ function DriveWorkspaceInner() {
             <button
               onClick={() => setLayout("grid")}
               className={`p-1.5 rounded-md transition-colors ${
+                layout === "grid"
+                  ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+                  : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+              }`}
+              aria-label="Grid view"
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setLayout("list")}
+              className={`p-1.5 rounded-md transition-colors ${
+                layout === "list"
+                  ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
+                  : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
+              }`}
+              aria-label="List view"
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
+
+          {view !== "trash" && (
+            <>
+              <button
+                onClick={() => {
+                  if (!user) router.push("/sign-in?redirect_url=/home");
+                  else setFolderModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:border-zinc-300 dark:hover:border-zinc-700 text-xs font-medium transition-colors"
+              >
+                <FolderPlus className="w-3.5 h-3.5" />
+                New Folder
+              </button>
+
+              <button
+                onClick={() => {
+                  if (!user) router.push("/sign-in?redirect_url=/home");
+                  else fileInputRef.current?.click();
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
+              >
+                <UploadCloud className="w-3.5 h-3.5" />
+                Upload Files
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user) router.push("/sign-in");
+                  else folderInputRef.current?.click();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-xs font-medium hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
+                title="Upload an entire folder"
+              >
+                <FolderUp className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden sm:inline">Folder</span>
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Category Filter Pills */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {categoryPills.map((pill) => {
+          const active = category === pill.key;
+          return (
+            <button
+              key={pill.key}
+              onClick={() => setCategory(pill.key)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
+                active
+                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                  : "border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
+              }`}
+            >
+              {pill.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Trash Banner */}
       {view === "trash" && items.length > 0 && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -759,87 +840,6 @@ function DriveWorkspaceInner() {
           </div>
         </div>
       )}
-
-                layout === "grid"
-                  ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-                  : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-              }`}
-              aria-label="Grid view"
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setLayout("list")}
-              className={`p-1.5 rounded-md transition-colors ${
-                layout === "list"
-                  ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
-                  : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
-              }`}
-              aria-label="List view"
-            >
-              <List className="w-4 h-4" />
-            </button>
-          </div>
-
-          {view !== "trash" && (
-            <>
-              <button
-                onClick={() => {
-                  if (!user) router.push("/sign-in?redirect_url=/home");
-                  else setFolderModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] hover:border-zinc-300 dark:hover:border-zinc-700 text-xs font-medium transition-colors"
-              >
-                <FolderPlus className="w-3.5 h-3.5" />
-                New Folder
-              </button>
-
-              <button
-                onClick={() => {
-                  if (!user) router.push("/sign-in?redirect_url=/home");
-                  else fileInputRef.current?.click();
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
-              >
-                <UploadCloud className="w-3.5 h-3.5" />
-                Upload Files
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!user) router.push("/sign-in");
-                  else folderInputRef.current?.click();
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-xs font-medium hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
-                title="Upload an entire folder"
-              >
-                <FolderUp className="w-3.5 h-3.5 text-indigo-500" />
-                <span className="hidden sm:inline">Folder</span>
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Category Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        {categoryPills.map((pill) => {
-          const active = category === pill.key;
-          return (
-            <button
-              key={pill.key}
-              onClick={() => setCategory(pill.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
-                active
-                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
-                  : "border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-[#111114] text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
-              }`}
-            >
-              {pill.label}
-            </button>
-          );
-        })}
-      </div>
 
       {/* Main Content States */}
       {requiresAuth ? (
