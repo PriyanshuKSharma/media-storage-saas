@@ -23,7 +23,7 @@ export async function GET() {
         userId,
         planId: "basic",
         theme: "dark",
-        defaultVisibility: "public",
+        defaultVisibility: "private",
       },
     });
 
@@ -81,7 +81,7 @@ export async function PATCH(request: NextRequest) {
         userId,
         planId: updateData.planId || "basic",
         theme: updateData.theme || "dark",
-        defaultVisibility: updateData.defaultVisibility || "public",
+        defaultVisibility: updateData.defaultVisibility || "private",
       },
     });
 
