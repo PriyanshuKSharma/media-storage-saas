@@ -1,6 +1,7 @@
 import Link from "next/link";
 import NebulaLogo from "@/components/NebulaLogo";
 import UniversalFileViewer from "@/components/UniversalFileViewer";
+import PublicShareEditor from "@/components/PublicShareEditor";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -8,8 +9,12 @@ import {
   Clock,
   HardDrive,
   Globe,
+  Eye,
+  Pencil,
+  MessageSquare,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { ensureDriveSchema } from "@/lib/bootstrap";
 import {
   calcSavingsPercent,
   formatBytes,
@@ -18,9 +23,17 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const ROLE_LABELS: Record<string, { label: string; canDownload: boolean }> = {
+  viewer: { label: "Read-Only (View Only)", canDownload: false },
+  downloader: { label: "View & Download", canDownload: true },
+  commenter: { label: "Commenter (Review)", canDownload: true },
+  editor: { label: "Editor (Read & Write)", canDownload: true },
+};
+
 export default async function PublicFilePage(props: {
   params: Promise<{ id: string }>;
 }) {
+  await ensureDriveSchema();
   const { id } = await props.params;
   const item = await prisma.vaultItem.findUnique({ where: { id } });
 
@@ -29,6 +42,8 @@ export default async function PublicFilePage(props: {
   }
 
   const savings = calcSavingsPercent(item.originalSize, item.compressedSize);
+  const roleKey = item.shareRole || "viewer";
+  const roleInfo = ROLE_LABELS[roleKey] || ROLE_LABELS.viewer;
   const downloadHref = `/api/drive/${item.id}/content?download=1`;
 
   return (
@@ -70,9 +85,21 @@ export default async function PublicFilePage(props: {
 
         <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
-              <Globe className="w-3.5 h-3.5" />
-              Global Drive Shared Asset
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                <Globe className="w-3.5 h-3.5" />
+                Shared Link
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                {roleKey === "editor" ? (
+                  <Pencil className="w-3 h-3" />
+                ) : roleKey === "commenter" ? (
+                  <MessageSquare className="w-3 h-3" />
+                ) : (
+                  <Eye className="w-3 h-3" />
+                )}
+                {roleInfo.label}
+              </span>
             </div>
             <h1 className="text-xl font-semibold tracking-tight break-words">
               {item.name}
@@ -101,15 +128,30 @@ export default async function PublicFilePage(props: {
             </div>
           </div>
 
-          <a
-            href={downloadHref}
-            download={item.name}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shrink-0 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Download
-          </a>
+          {roleInfo.canDownload ? (
+            <a
+              href={downloadHref}
+              download={item.name}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shrink-0 transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              Download
+            </a>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500 shrink-0">
+              <Eye className="w-3.5 h-3.5" />
+              Read-Only · Download Disabled
+            </span>
+          )}
         </div>
+
+        {roleKey === "editor" && (
+          <PublicShareEditor
+            itemId={item.id}
+            initialName={item.name}
+            initialDescription={item.description}
+          />
+        )}
       </main>
     </div>
   );
