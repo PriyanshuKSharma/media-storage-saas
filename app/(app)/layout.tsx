@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useClerk, useUser } from "@clerk/nextjs";
+import { useClerk, useUser, UserButton } from "@clerk/nextjs";
 import {
   Globe,
   HardDrive,
@@ -340,11 +340,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                 collapsed ? "justify-center" : ""
               }`}
             >
-              <img
-                src={user.imageUrl}
-                alt={user.fullName || user.username || "Account"}
-                className="w-8 h-8 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
-              />
+              <UserButton afterSignOutUrl="/" />
               {!collapsed && (
                 <>
                   <div className="flex-1 min-w-0">
