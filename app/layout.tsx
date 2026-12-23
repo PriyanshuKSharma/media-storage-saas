@@ -35,6 +35,9 @@ const themeInitScript = `
   try {
     var t = localStorage.getItem('nv-theme');
     if (t !== 'light') document.documentElement.classList.add('dark');
+    if (t === 'christmas') document.documentElement.classList.add('theme-christmas');
+    if (t === 'interactive') document.documentElement.classList.add('theme-interactive');
+    if (t) document.documentElement.dataset.theme = t;
   } catch (e) {
     document.documentElement.classList.add('dark');
   }
