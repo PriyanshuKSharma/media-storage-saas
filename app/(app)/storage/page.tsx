@@ -18,51 +18,16 @@ import {
 } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { DriveStats, VaultItem } from "@/types";
+import Link from "next/link";
 import { formatBytes } from "@/lib/format";
+import {
+  SubscriptionPlanId,
+  formatPlanPrice,
+  isSubscriptionPlanId,
+  subscriptionPlans,
+} from "@/lib/subscriptionPlans";
 
 const USD_TO_INR = 84;
-
-const plans = [
-  {
-    name: "Personal Vault",
-    quota: "25 GB",
-    usdMonth: 0,
-    tagline: "Free global drive for creators and students",
-    features: [
-      "25 GB edge cloud storage",
-      "Direct signed uploads up to 100 MB",
-      "Public /f/[id] shareable watch & file links",
-      "AI-cropped Social Share Studio (8 presets)",
-    ],
-    current: true,
-  },
-  {
-    name: "Pro Vault",
-    quota: "500 GB",
-    usdMonth: 6,
-    tagline: "High-efficiency media archive for power users",
-    features: [
-      "500 GB optimized storage + auto-MP4 transcoding",
-      "Priority CDN egress & custom folder permissions",
-      "Advanced FinOps cost & compression telemetry",
-      "30-day trash recovery & version retention",
-    ],
-    current: false,
-  },
-  {
-    name: "Global Team",
-    quota: "5 TB",
-    usdMonth: 24,
-    tagline: "Shared organization drive with FinOps guardrails",
-    features: [
-      "5 TB pooled storage across global workspaces",
-      "Role-based access controls & audit trails",
-      "Zero-egress-fee optimization alerts",
-      "Dedicated SLA & API webhook automation",
-    ],
-    current: false,
-  },
-];
 
 export default function StorageFinOpsPage() {
   const { user } = useUser();
@@ -77,6 +42,18 @@ export default function StorageFinOpsPage() {
   });
   const [loading, setLoading] = useState(true);
   const [currency, setCurrency] = useState<"USD" | "INR">("USD");
+  const [activePlanId, setActivePlanId] = useState<SubscriptionPlanId>("basic");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("nv-subscription-plan");
+    if (isSubscriptionPlanId(saved)) setActivePlanId(saved);
+  }, []);
+
+  const handlePlanSwitch = (id: SubscriptionPlanId) => {
+    setActivePlanId(id);
+    window.localStorage.setItem("nv-subscription-plan", id);
+    window.dispatchEvent(new Event("nv-plan-updated"));
+  };
 
   // Interactive FinOps Simulator (inspired by Nebula Command Centre)
   const [simStorageGb, setSimStorageGb] = useState(250);
@@ -343,56 +320,68 @@ export default function StorageFinOpsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {plans.map((plan) => (
-            <div
-              key={plan.name}
-              className={`rounded-2xl border p-6 flex flex-col justify-between ${
-                plan.current
-                  ? "border-indigo-500/60 bg-white dark:bg-[#111114]"
-                  : "border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#111114]"
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold">{plan.name}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
-                    {plan.quota}
+          {subscriptionPlans.map((plan) => {
+            const isCurrent = plan.id === activePlanId;
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-2xl border p-6 flex flex-col ${
+                  isCurrent
+                    ? "border-emerald-500/60 bg-white dark:bg-[#111116]"
+                    : plan.popular
+                    ? "border-indigo-500/60 bg-white dark:bg-[#111116]"
+                    : "border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111116]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-semibold">{plan.name}</h3>
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300">
+                    {plan.quotaLabel}
                   </span>
                 </div>
-                <p className="mt-3 text-3xl font-semibold font-mono tabular-nums">
-                  {plan.usdMonth === 0 ? "Free" : formatMoney(plan.usdMonth)}
-                  {plan.usdMonth > 0 && (
-                    <span className="text-xs font-normal text-zinc-500">
-                      /mo
-                    </span>
-                  )}
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+                  {plan.description}
                 </p>
-                <p className="mt-1.5 text-xs text-zinc-500">{plan.tagline}</p>
-
-                <ul className="mt-5 space-y-2.5 text-xs text-zinc-600 dark:text-zinc-300">
+                <div className="mt-4 pb-4 border-b border-zinc-200 dark:border-zinc-800 flex items-baseline gap-1">
+                  <span className="text-2xl font-bold font-mono">
+                    {formatPlanPrice(plan, currency === "INR" ? "inr" : "usd")}
+                  </span>
+                  <span className="text-xs text-zinc-500">/ month</span>
+                </div>
+                <ul className="mt-4 space-y-2 flex-1">
                   {plan.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2">
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2 text-xs text-zinc-700 dark:text-zinc-300"
+                    >
                       <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </li>
                   ))}
                 </ul>
+                <div className="mt-5 flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isCurrent}
+                    onClick={() => handlePlanSwitch(plan.id)}
+                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
+                      isCurrent
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 cursor-default"
+                        : "bg-indigo-600 hover:bg-indigo-500 text-white"
+                    }`}
+                  >
+                    {isCurrent ? "Current Plan" : `Switch to ${plan.name}`}
+                  </button>
+                  <Link
+                    href="/pricing"
+                    className="py-2 px-3 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                  >
+                    Details
+                  </Link>
+                </div>
               </div>
-
-              <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                <span
-                  className={`block w-full text-center py-2 rounded-lg text-xs font-medium ${
-                    plan.current
-                      ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                      : "border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300"
-                  }`}
-                >
-                  {plan.current ? "Active Workspace Tier" : "Enterprise Ready"}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+            );
+          })}</div>
       </section>
 
       {/* Largest Files Cleanup Manager */}
