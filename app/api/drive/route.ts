@@ -202,6 +202,7 @@ export async function POST(request: NextRequest) {
       height?: number | null;
       folderId?: string | null;
       isPublic?: boolean;
+      shareRole?: string;
     };
 
     const name = body.name?.trim();
@@ -227,7 +228,8 @@ export async function POST(request: NextRequest) {
         width: typeof body.width === "number" ? body.width : null,
         height: typeof body.height === "number" ? body.height : null,
         folderId: body.folderId || null,
-        isPublic: body.isPublic ?? true,
+        isPublic: body.isPublic ?? false,
+        shareRole: body.shareRole || "viewer",
         userId,
       },
     });
