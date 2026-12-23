@@ -41,7 +41,7 @@ export default function StorageFinOpsPage() {
     quotaBytes: 25 * 1024 * 1024 * 1024,
   });
   const [loading, setLoading] = useState(true);
-  const [currency, setCurrency] = useState<"USD" | "INR">("USD");
+  const [currency, setCurrency] = useState<"USD" | "INR">("INR");
   const [activePlanId, setActivePlanId] = useState<SubscriptionPlanId>("basic");
 
   useEffect(() => {
@@ -53,6 +53,13 @@ export default function StorageFinOpsPage() {
     setActivePlanId(id);
     window.localStorage.setItem("nv-subscription-plan", id);
     window.dispatchEvent(new Event("nv-plan-updated"));
+    if (user) {
+      fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId: id }),
+      }).catch(() => {});
+    }
   };
 
   // Interactive FinOps Simulator (inspired by Nebula Command Centre)
