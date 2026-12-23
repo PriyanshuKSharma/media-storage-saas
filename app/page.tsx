@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import NebulaLogo from "@/components/NebulaLogo";
 import {
   ArrowRight,
   Film,
@@ -72,9 +73,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-[#FAFAFA]/85 dark:bg-[#09090B]/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-6 h-15 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center">
-              <Film className="w-3.5 h-3.5" />
-            </span>
+            <NebulaLogo size={30} className="shrink-0" />
             <span className="font-semibold tracking-tight text-sm">
               Nebula Vault
             </span>
@@ -85,7 +84,25 @@ export default function LandingPage() {
               href="/home"
               className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors"
             >
-              Media Library
+              Global Drive
+            </Link>
+            <Link
+              href="/connect"
+              className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors"
+            >
+              Connect
+            </Link>
+            <Link
+              href="/storage"
+              className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors"
+            >
+              Costing
+            </Link>
+            <Link
+              href="/docs"
+              className="hover:text-zinc-950 dark:hover:text-zinc-100 transition-colors"
+            >
+              Docs
             </Link>
             <Link
               href="/video-upload"
