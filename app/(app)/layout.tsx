@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useClerk, useUser } from "@clerk/nextjs";
 import {
-  LayoutDashboard,
+  Globe,
+  HardDrive,
+  Clock,
+  Star,
+  Trash2,
   Upload,
   Share2,
   Film,
@@ -18,28 +22,31 @@ import {
   Sun,
   Moon,
   LogIn,
+  Plus,
+  DollarSign,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 import CommandPalette from "@/components/CommandPalette";
 
-const navItems = [
-  { href: "/home", icon: LayoutDashboard, label: "Media Library" },
-  { href: "/video-upload", icon: Upload, label: "Video Upload" },
-  { href: "/social-share", icon: Share2, label: "Social Studio" },
+const driveNavItems = [
+  { href: "/home", view: "global", icon: Globe, label: "Global Drive" },
+  { href: "/home?view=my-drive", view: "my-drive", icon: HardDrive, label: "My Drive" },
+  { href: "/home?view=recent", view: "recent", icon: Clock, label: "Recent" },
+  { href: "/home?view=starred", view: "starred", icon: Star, label: "Starred" },
+  { href: "/home?view=trash", view: "trash", icon: Trash2, label: "Trash" },
 ];
 
-const pageTitles: Record<string, string> = {
-  "/home": "Media Library",
-  "/video-upload": "Video Upload",
-  "/social-share": "Social Share Studio",
-};
+const studioNavItems = [
+  { href: "/video-upload", icon: Upload, label: "Video Compression" },
+  { href: "/social-share", icon: Share2, label: "Social Studio" },
+  { href: "/storage", icon: DollarSign, label: "Storage & Costing" },
+];
 
-export default function AppLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+function AppShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeView = searchParams.get("view") || "global";
+
   const { signOut } = useClerk();
   const { user, isLoaded } = useUser();
   const { theme, toggleTheme } = useTheme();
@@ -72,11 +79,17 @@ export default function AppLayout({
     });
   };
 
-  const currentTitle = pageTitles[pathname] ?? "Workspace";
+  let headerTitle = "Global Drive";
+  if (pathname === "/video-upload") headerTitle = "Video Compression";
+  else if (pathname === "/social-share") headerTitle = "Social Share Studio";
+  else if (pathname === "/storage") headerTitle = "Storage & FinOps Costing";
+  else if (pathname === "/home") {
+    const found = driveNavItems.find((i) => i.view === activeView);
+    headerTitle = found ? found.label : "Global Drive";
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#FAFAFA] text-[#09090B] dark:bg-[#09090B] dark:text-[#FAFAFA]">
-      {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/60 backdrop-blur-xs lg:hidden"
@@ -84,26 +97,31 @@ export default function AppLayout({
         />
       )}
 
-      {/* Collapsible Sidebar */}
+      {/* Drive Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] transition-all duration-200 lg:static ${
+        className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-[#111114] transition-all duration-200 lg:static ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        } ${collapsed ? "w-[68px]" : "w-60"}`}
+        } ${collapsed ? "w-[68px]" : "w-64"}`}
       >
-        {/* Brand Row */}
-        <div className="h-14 flex items-center justify-between px-3.5 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+        {/* Brand Header */}
+        <div className="h-14 flex items-center justify-between px-3.5 border-b border-zinc-200/80 dark:border-zinc-800 shrink-0">
           <Link
             href="/"
             className="flex items-center gap-2.5 min-w-0"
-            title="Nebula Vault Home"
+            title="Nebula Vault"
           >
-            <span className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <span className="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
               <Film className="w-4 h-4" />
             </span>
             {!collapsed && (
-              <span className="font-semibold tracking-tight text-sm truncate">
-                Nebula Vault
-              </span>
+              <div className="min-w-0">
+                <span className="font-semibold tracking-tight text-sm block truncate">
+                  Nebula Vault
+                </span>
+                <span className="text-[10px] font-mono text-zinc-500 block">
+                  Global Cloud Drive
+                </span>
+              </div>
             )}
           </Link>
 
@@ -116,31 +134,81 @@ export default function AppLayout({
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                title={collapsed ? item.label : undefined}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
-                } ${collapsed ? "justify-center px-0" : ""}`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                {!collapsed && <span className="truncate">{item.label}</span>}
-              </Link>
-            );
-          })}
+        {/* Primary New CTA */}
+        <div className="p-3">
+          <Link
+            href="/home?action=upload"
+            onClick={() => setMobileOpen(false)}
+            className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-xs transition-colors ${
+              collapsed ? "px-0" : "px-3.5"
+            }`}
+            title="Upload files to Drive"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            {!collapsed && <span>New Upload</span>}
+          </Link>
+        </div>
+
+        {/* Drive Views */}
+        <nav className="flex-1 overflow-y-auto px-2.5 pb-4 space-y-5">
+          <div className="space-y-0.5">
+            {!collapsed && (
+              <p className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                Drive
+              </p>
+            )}
+            {driveNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === "/home" && activeView === item.view;
+              return (
+                <Link
+                  key={item.view}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  title={collapsed ? item.label : undefined}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                    active
+                      ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+                  } ${collapsed ? "justify-center px-0" : ""}`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="space-y-0.5">
+            {!collapsed && (
+              <p className="px-3 pb-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                Studio Tools
+              </p>
+            )}
+            {studioNavItems.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  title={collapsed ? item.label : undefined}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                    active
+                      ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+                  } ${collapsed ? "justify-center px-0" : ""}`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
-        {/* Sidebar Collapse Button (Desktop) */}
+        {/* Collapse Button */}
         <div className="hidden lg:flex px-2.5 py-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
           <button
             onClick={toggleCollapsed}
@@ -161,7 +229,7 @@ export default function AppLayout({
         </div>
 
         {/* Account Footer */}
-        <div className="p-2.5 border-t border-zinc-200 dark:border-zinc-800">
+        <div className="p-2.5 border-t border-zinc-200/80 dark:border-zinc-800">
           {isLoaded && user ? (
             <div
               className={`flex items-center gap-2.5 p-1.5 rounded-lg ${
@@ -208,10 +276,9 @@ export default function AppLayout({
         </div>
       </aside>
 
-      {/* Main Column */}
+      {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Clean Single Top Bar */}
-        <header className="h-14 shrink-0 border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-[#111114]/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="h-14 shrink-0 border-b border-zinc-200/80 dark:border-zinc-800 bg-white/85 dark:bg-[#111114]/85 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
@@ -221,7 +288,7 @@ export default function AppLayout({
               <Menu className="w-5 h-5" />
             </button>
             <h1 className="text-sm sm:text-base font-semibold tracking-tight truncate">
-              {currentTitle}
+              {headerTitle}
             </h1>
           </div>
 
@@ -252,9 +319,8 @@ export default function AppLayout({
           </div>
         </header>
 
-        {/* Scrollable Workspace Content */}
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">{children}</div>
+          <div className="w-full px-4 sm:px-6 lg:px-8 py-6">{children}</div>
         </main>
       </div>
 
@@ -263,5 +329,17 @@ export default function AppLayout({
         onClose={() => setPaletteOpen(false)}
       />
     </div>
+  );
+}
+
+export default function AppLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <Suspense fallback={null}>
+      <AppShellInner>{children}</AppShellInner>
+    </Suspense>
   );
 }
