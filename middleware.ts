@@ -4,6 +4,11 @@ import { NextResponse } from "next/server";
 const isPublicRoute = createRouteMatcher([
   "/",
   "/home",
+  "/connect",
+  "/storage",
+  "/activity",
+  "/docs",
+  "/settings",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/video/(.*)",
@@ -32,7 +37,9 @@ export default clerkMiddleware(async (auth, req) => {
   if (!userId) {
     if (isApiRequest) {
       const isPublicGet = isPublicApiRoute(req) && req.method === "GET";
-      if (!isPublicGet) {
+      const isDriveSync =
+        currentUrl.pathname === "/api/drive/sync" && req.method === "POST";
+      if (!isPublicGet && !isDriveSync) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
     } else if (!isPublicRoute(req)) {
