@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useUser, UserButton } from "@clerk/nextjs";
 import NebulaLogo from "@/components/NebulaLogo";
 import SiteFooter from "@/components/SiteFooter";
 import {
@@ -119,6 +120,7 @@ const planIcons: Record<SubscriptionPlanId, React.ReactNode> = {
 
 export default function LandingPage() {
   const { theme, toggleTheme } = useTheme();
+  const { isLoaded, isSignedIn, user } = useUser();
   const [currency, setCurrency] = useState<"usd" | "inr">("usd");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -185,19 +187,39 @@ export default function LandingPage() {
                 <Moon className="w-4 h-4" />
               )}
             </button>
-            <Link
-              href="/sign-in"
-              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/home"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
-            >
-              Open Drive
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            {isLoaded && isSignedIn ? (
+              <div className="flex items-center gap-2.5">
+                <Link
+                  href="/home"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
+                >
+                  Open Drive
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <div className="flex items-center gap-2 pl-1">
+                  <span className="hidden sm:inline text-xs font-medium text-zinc-700 dark:text-zinc-300 max-w-[120px] truncate">
+                    {user?.firstName || user?.username || "Account"}
+                  </span>
+                  <UserButton afterSignOutUrl="/" />
+                </div>
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  className="hidden sm:inline-flex px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/home"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition-colors"
+                >
+                  Open Drive
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
