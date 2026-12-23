@@ -37,11 +37,13 @@ interface FilePreviewModalProps {
       name: string;
       isStarred: boolean;
       isPublic: boolean;
+      shareRole: string;
       isTrashed: boolean;
       folderId: string | null;
     }>
   ) => Promise<void>;
   onDeleteForever: (item: VaultItem) => Promise<void>;
+  onOpenShare?: (item: VaultItem) => void;
 }
 
 export default function FilePreviewModal({
@@ -52,6 +54,7 @@ export default function FilePreviewModal({
   onDownload,
   onUpdate,
   onDeleteForever,
+  onOpenShare,
 }: FilePreviewModalProps) {
   const [copied, setCopied] = useState(false);
   const [editingName, setEditingName] = useState(false);
@@ -79,6 +82,10 @@ export default function FilePreviewModal({
   const savings = calcSavingsPercent(item.originalSize, item.compressedSize);
 
   const handleCopyShare = async () => {
+    if (onOpenShare) {
+      onOpenShare(item);
+      return;
+    }
     const shareUrl = `${window.location.origin}/f/${item.id}`;
     await navigator.clipboard.writeText(shareUrl);
     setCopied(true);
@@ -212,7 +219,7 @@ export default function FilePreviewModal({
                 ) : (
                   <>
                     <Share2 className="w-3.5 h-3.5" />
-                    Copy Link
+                    Share
                   </>
                 )}
               </button>
