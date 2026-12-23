@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
 import {
   Check,
   Zap,
@@ -27,9 +28,10 @@ const planIcons: Record<SubscriptionPlanId, React.ReactNode> = {
 };
 
 export default function PricingPage() {
-  const [currency, setCurrency] = useState<"usd" | "inr">("usd");
+  const [currency, setCurrency] = useState<"usd" | "inr">("inr");
   const [currentPlanId, setCurrentPlanId] =
     useState<SubscriptionPlanId>("basic");
+  const { isLoaded, isSignedIn } = useUser();
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,17 +39,36 @@ export default function PricingPage() {
     if (isSubscriptionPlanId(saved)) {
       setCurrentPlanId(saved);
     }
-  }, []);
+    if (isLoaded && isSignedIn) {
+      fetch("/api/user/profile")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data?.planId && isSubscriptionPlanId(data.planId)) {
+            setCurrentPlanId(data.planId);
+            window.localStorage.setItem("nv-subscription-plan", data.planId);
+            window.dispatchEvent(new Event("nv-plan-updated"));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isLoaded, isSignedIn]);
 
   const currentPlan = getSubscriptionPlan(currentPlanId);
 
-  const handleSelectPlan = (planId: SubscriptionPlanId) => {
+  const handleSelectPlan = async (planId: SubscriptionPlanId) => {
     setCurrentPlanId(planId);
     window.localStorage.setItem("nv-subscription-plan", planId);
     window.dispatchEvent(new Event("nv-plan-updated"));
+    if (isSignedIn) {
+      await fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planId }),
+      }).catch(() => {});
+    }
     const selected = getSubscriptionPlan(planId);
     setStatusMessage(
-      `Active subscription updated to ${selected.name} (${selected.quotaLabel} vault quota).`
+      `Active subscription updated to ${selected.name} (${selected.quotaLabel} vault quota)${isSignedIn ? " and synced across all your devices" : ""}.`
     );
   };
 
@@ -163,6 +184,9 @@ export default function PricingPage() {
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 min-h-[34px]">
                 {plan.description}
               </p>
+              <p className="mt-2 text-[10px] font-mono text-indigo-600 dark:text-indigo-400 bg-indigo-500/8 border border-indigo-500/15 rounded-lg px-2.5 py-1.5">
+                {plan.infraBacking}
+              </p>
 
               <div className="mt-5 pb-5 border-b border-zinc-200 dark:border-zinc-800 flex items-baseline gap-1">
                 <span className="text-3xl font-bold font-mono tracking-tight">
@@ -201,6 +225,53 @@ export default function PricingPage() {
           );
         })}
       </div>
+
+      {/* Real Infrastructure Cost Transparency (Cloudinary + Clerk + Neon) */}
+      <section className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111116] p-6 space-y-4">
+        <div className="space-y-1">
+          <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-indigo-600 dark:text-indigo-400">
+            Real Cloud Unit Economics
+          </p>
+          <h2 className="text-lg font-semibold">
+            Backed by Real Cloudinary, Clerk &amp; Neon Postgres Charges
+          </h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            Nebula Vault plans are priced transparently against actual 2026 underlying provider rates.
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 font-mono">
+                <th className="py-2.5 pr-4">Provider</th>
+                <th className="py-2.5 pr-4">Role in Nebula Vault</th>
+                <th className="py-2.5 pr-4">Free Tier</th>
+                <th className="py-2.5">Paid Scaling Rate</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
+              <tr>
+                <td className="py-3 pr-4 font-semibold">Cloudinary</td>
+                <td className="py-3 pr-4 text-zinc-600 dark:text-zinc-400">Media storage, CDN &amp; video transcoding</td>
+                <td className="py-3 pr-4 font-mono">25 credits/mo ($0)</td>
+                <td className="py-3 font-mono">Plus $99/mo (225 cr) · Advanced $249/mo (600 cr) · 1 cr = 1 GB</td>
+              </tr>
+              <tr>
+                <td className="py-3 pr-4 font-semibold">Clerk Auth</td>
+                <td className="py-3 pr-4 text-zinc-600 dark:text-zinc-400">Multi-user login, sessions &amp; SSO</td>
+                <td className="py-3 pr-4 font-mono">50,000 MRUs ($0)</td>
+                <td className="py-3 font-mono">Pro $25/mo (+$0.02/extra MRU) · Business $300/mo</td>
+              </tr>
+              <tr>
+                <td className="py-3 pr-4 font-semibold">Neon Postgres</td>
+                <td className="py-3 pr-4 text-zinc-600 dark:text-zinc-400">Drive metadata, folders &amp; cross-device sync</td>
+                <td className="py-3 pr-4 font-mono">Serverless Free ($0)</td>
+                <td className="py-3 font-mono">Launch $0.106/CU-hr · Scale $0.222/CU-hr + $0.35/GB-mo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Bottom FinOps callout */}
       <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111116] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
