@@ -49,7 +49,7 @@ export default function AppLayout({
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("kv-sidebar-collapsed");
+    const saved = window.localStorage.getItem("nv-sidebar-collapsed");
     if (saved === "true") setCollapsed(true);
   }, []);
 
@@ -67,7 +67,7 @@ export default function AppLayout({
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
-      window.localStorage.setItem("kv-sidebar-collapsed", String(next));
+      window.localStorage.setItem("nv-sidebar-collapsed", String(next));
       return next;
     });
   };
@@ -95,14 +95,14 @@ export default function AppLayout({
           <Link
             href="/"
             className="flex items-center gap-2.5 min-w-0"
-            title="KineticView Home"
+            title="Nebula Vault Home"
           >
             <span className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
               <Film className="w-4 h-4" />
             </span>
             {!collapsed && (
               <span className="font-semibold tracking-tight text-sm truncate">
-                KineticView
+                Nebula Vault
               </span>
             )}
           </Link>

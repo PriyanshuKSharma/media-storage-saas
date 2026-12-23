@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
       const uploadStream = cld.uploader.upload_stream(
         {
           resource_type: "video",
-          folder: "kineticview/videos",
+          folder: "nebula-vault/videos",
           transformation: [{ quality: "auto", fetch_format: "mp4" }],
         },
         (error, uploadResult) => {

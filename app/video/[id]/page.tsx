@@ -33,7 +33,7 @@ export default async function PublicVideoPage(props: {
               <Film className="w-3.5 h-3.5" />
             </span>
             <span className="font-semibold text-sm tracking-tight">
-              KineticView
+              Nebula Vault
             </span>
           </Link>
 

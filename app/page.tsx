@@ -76,7 +76,7 @@ export default function LandingPage() {
               <Film className="w-3.5 h-3.5" />
             </span>
             <span className="font-semibold tracking-tight text-sm">
-              KineticView
+              Nebula Vault
             </span>
           </Link>
 
@@ -184,7 +184,7 @@ export default function LandingPage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-zinc-700" />
                   </div>
                   <span className="font-mono text-[11px] text-zinc-500">
-                    kineticview / workspace / library
+                    nebula-vault / workspace / library
                   </span>
                 </div>
                 <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-500">
@@ -311,7 +311,7 @@ export default function LandingPage() {
               href="/home"
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-medium transition-colors shrink-0"
             >
-              Enter KineticView
+              Enter Nebula Vault
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -323,7 +323,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <div className="flex items-center gap-2">
             <Layers className="w-3.5 h-3.5 text-zinc-400" />
-            <span>KineticView Media Platform</span>
+            <span>Nebula Vault</span>
           </div>
           <div className="flex items-center gap-5 font-mono text-[11px]">
             <span className="inline-flex items-center gap-1.5">

@@ -77,7 +77,7 @@ export default function VideoCard({
     e.stopPropagation();
     if (!onDelete || deleting) return;
     const confirmed = window.confirm(
-      `Delete "${video.title}" permanently from KineticView and Cloudinary?`
+      `Delete "${video.title}" permanently from Nebula Vault and Cloudinary?`
     );
     if (!confirmed) return;
     setDeleting(true);

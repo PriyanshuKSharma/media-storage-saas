@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     };
     const resourceType = body.resourceType === "image" ? "image" : "video";
     const folder =
-      resourceType === "video" ? "kineticview/videos" : "kineticview/social";
+      resourceType === "video" ? "nebula-vault/videos" : "nebula-vault/social";
     const timestamp = Math.round(Date.now() / 1000);
 
     const paramsToSign: Record<string, string | number> = {

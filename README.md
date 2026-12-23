@@ -1,6 +1,11 @@
 # Nebula Vault — Cloud Media Compression & Social Studio
 
-[Next.js](https://www.google.com/search?q=https%3A%2F%2Fnextjs.org%2F) [TypeScript](https://www.google.com/search?q=https%3A%2F%2Fwww.typescriptlang.org%2F) [Tailwind CSS](https://www.google.com/search?q=https%3A%2F%2Ftailwindcss.com%2F) [Prisma](https://www.google.com/search?q=https%3A%2F%2Fwww.prisma.io%2F) [Cloudinary](https://www.google.com/search?q=https%3A%2F%2Fcloudinary.com%2F) [Vercel](https://www.google.com/search?q=https%3A%2F%2Fvercel.com%2F)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma)](https://www.prisma.io/)
+[![Cloudinary](https://img.shields.io/badge/Cloudinary-Media_Edge-3448C5?logo=cloudinary)](https://cloudinary.com/)
+[![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel)](https://vercel.com/)
 
 **Nebula Vault** is a production-ready media storage, video compression, and social image studio built with **Next.js 15 App Router**, **Cloudinary**, **Neon PostgreSQL (Prisma)**, and **Clerk**. Designed for serverless deployment on **Vercel**, it streams large media directly from the browser to Cloudinary using signed uploads—eliminating serverless payload bottlenecks while tracking real-time compression savings.
 
@@ -37,12 +42,12 @@ flowchart LR
 
 ## Tech Stack
 
-* **Framework:** Next.js 15 (App Router, Turbopack) & React 19
-* **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`) & Lucide Icons
-* **Authentication:** Clerk (`@clerk/nextjs` v6)
-* **Database & ORM:** PostgreSQL (Neon) + Prisma 6 (serverless singleton)
-* **Media Storage & CDN:** Cloudinary SDK + `next-cloudinary`
-* **Hosting:** Vercel (`vercel.json` + `/api/health` readiness endpoint)
+- **Framework:** Next.js 15 (App Router, Turbopack) & React 19
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`) & Lucide Icons
+- **Authentication:** Clerk (`@clerk/nextjs` v6)
+- **Database & ORM:** PostgreSQL (Neon) + Prisma 6 (serverless singleton)
+- **Media Storage & CDN:** Cloudinary SDK + `next-cloudinary`
+- **Hosting:** Vercel (`vercel.json` + `/api/health` readiness endpoint)
 
 ---
 
@@ -111,13 +116,13 @@ Copy `.env.example` to `.env.local` for local development and configure the same
 | Variable | Required | Description |
 | :--- | :--- | :--- |
 | `DATABASE_URL` | Yes | Pooled PostgreSQL connection string (e.g., Neon `?sslmode=require`). |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Clerk publishable key from [Clerk Dashboard](https://www.google.com/search?q=https%3A%2F%2Fdashboard.clerk.com). |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Clerk publishable key from [Clerk Dashboard](https://dashboard.clerk.com). |
 | `CLERK_SECRET_KEY` | Yes | Clerk secret key. |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Yes | Set to `/sign-in`. |
 | `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Yes | Set to `/sign-up`. |
 | `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL` | Yes | Set to `/home`. |
 | `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | Yes | Set to `/home`. |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name from [Cloudinary Console](https://www.google.com/search?q=https%3A%2F%2Fconsole.cloudinary.com). |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name from [Cloudinary Console](https://console.cloudinary.com). |
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key. |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret (server-side only). |
 
@@ -126,11 +131,10 @@ Copy `.env.example` to `.env.local` for local development and configure the same
 ## Deploying to Vercel
 
 1. **Provision Managed Services**
-   * Create a PostgreSQL database on [Neon](https://www.google.com/search?q=https%3A%2F%2Fneon.tech) and copy the **pooled** connection string.
-   * Create an application in [Clerk](https://www.google.com/search?q=https%3A%2F%2Fdashboard.clerk.com) and grab your API keys.
-   * Copy your Cloud Name, API Key, and API Secret from [Cloudinary](https://www.google.com/search?q=https%3A%2F%2Fconsole.cloudinary.com).
+   - Create a PostgreSQL database on [Neon](https://neon.tech) and copy the **pooled** connection string.
+   - Create an application in [Clerk](https://dashboard.clerk.com) and grab your API keys.
+   - Copy your Cloud Name, API Key, and API Secret from [Cloudinary](https://console.cloudinary.com).
 2. **Push to GitHub**
-
    ```bash
    git init
    git add .
@@ -140,16 +144,14 @@ Copy `.env.example` to `.env.local` for local development and configure the same
    git push -u origin main
    ```
 3. **Import in Vercel**
-   * Open [vercel.com/new](https://www.google.com/search?q=https%3A%2F%2Fvercel.com%2Fnew) and import your repository.
-   * Add all environment variables from the table above under **Project Settings → Environment Variables**.
-   * Click **Deploy** (`postinstall` and `build` automatically run `prisma generate && next build`).
+   - Open [vercel.com/new](https://vercel.com/new) and import your repository.
+   - Add all environment variables from the table above under **Project Settings → Environment Variables**.
+   - Click **Deploy** (`postinstall` and `build` automatically run `prisma generate && next build`).
 4. **Push Database Schema & Verify**
-
    ```bash
    # Run once locally with your production DATABASE_URL in .env.local
    npx prisma db push
    ```
-
    Visit `https://<your-deployment>.vercel.app/api/health` — you should see `{"status":"ok","checks":{"database":true,"cloudinary":true,"clerk":true}}`.
 
 ---
@@ -170,7 +172,7 @@ npm run db:push
 npm run dev
 ```
 
-Open [http://localhost:3000](https://www.google.com/search?q=http%3A%2F%2Flocalhost%3A3000). Press `⌘K` (macOS) or `Ctrl+K` (Windows/Linux) inside the app to open the command palette.
+Open [http://localhost:3000](http://localhost:3000). Press `⌘K` (macOS) or `Ctrl+K` (Windows/Linux) inside the app to open the command palette.
 
 ---
 

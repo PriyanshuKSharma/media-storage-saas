@@ -1,5 +1,5 @@
 {
-  "name": "kineticview-media-saas",
+  "name": "nebula-vault",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -20,10 +20,10 @@
     "dayjs": "^1.11.13",
     "filesize": "^10.1.6",
     "lucide-react": "^0.484.0",
-    "next": "15.2.3",
+    "next": "^15.2.6",
     "next-cloudinary": "^6.16.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -32,7 +32,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.2.3",
+    "eslint-config-next": "15.2.6",
     "postcss": "^8.5.3",
     "prisma": "^6.14.0",
     "tailwindcss": "^4.0.17",

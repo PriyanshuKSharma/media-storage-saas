@@ -9,7 +9,7 @@ export default function SignUpPage() {
         <span className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
           <Film className="w-4 h-4" />
         </span>
-        <span className="font-semibold tracking-tight text-lg">KineticView</span>
+        <span className="font-semibold tracking-tight text-lg">Nebula Vault</span>
       </Link>
       <SignUp />
     </div>

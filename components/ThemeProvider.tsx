@@ -20,7 +20,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("dark");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("kv-theme") as Theme | null;
+    const stored = window.localStorage.getItem("nv-theme") as Theme | null;
     const initial: Theme =
       stored === "light" || stored === "dark" ? stored : "dark";
     setThemeState(initial);
@@ -29,7 +29,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = (next: Theme) => {
     setThemeState(next);
-    window.localStorage.setItem("kv-theme", next);
+    window.localStorage.setItem("nv-theme", next);
     document.documentElement.classList.toggle("dark", next === "dark");
   };
 

@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
     const result = await new Promise<CloudinaryImageResult>((resolve, reject) => {
       const uploadStream = cld.uploader.upload_stream(
-        { folder: "kineticview/social" },
+        { folder: "nebula-vault/social" },
         (error, uploadResult) => {
           if (error || !uploadResult) {
             reject(error ?? new Error("Upload failed"));

@@ -18,8 +18,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "KineticView — Cloud Media Compression & Social Studio",
-    template: "%s | KineticView",
+    default: "Nebula Vault — Cloud Media Compression & Social Studio",
+    template: "%s | Nebula Vault",
   },
   description:
     "Upload, compress, and distribute high-efficiency cloud video and AI-cropped social media assets at edge speed.",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var t = localStorage.getItem('kv-theme');
+    var t = localStorage.getItem('nv-theme');
     if (t !== 'light') document.documentElement.classList.add('dark');
   } catch (e) {
     document.documentElement.classList.add('dark');
