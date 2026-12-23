@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
 import { Github, Linkedin, Globe, ArrowUpRight } from "lucide-react";
 import NebulaLogo from "@/components/NebulaLogo";
 
@@ -41,6 +42,7 @@ const footerGroups = [
 ];
 
 export default function SiteFooter() {
+  const { isSignedIn } = useUser();
   return (
     <footer className="border-t border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-[#0B0B0F]/90 backdrop-blur-sm">
       <div className="max-w-6xl mx-auto px-6 pt-12 pb-8">
@@ -90,7 +92,7 @@ export default function SiteFooter() {
                 <Linkedin className="w-4 h-4" />
               </a>
               <a
-                href="https://priyanshuksharma.github.io/portfolio_priyanshuksharma/"
+                href="https://priyanshuksharma.github.io/PriyanshuKSharma/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Portfolio"
@@ -108,16 +110,22 @@ export default function SiteFooter() {
                 {group.title}
               </p>
               <ul className="space-y-2.5">
-                {group.links.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
+                {group.links
+                  .filter(
+                    (item) =>
+                      !isSignedIn ||
+                      (item.href !== "/sign-in" && item.href !== "/sign-up")
+                  )
+                  .map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
           ))}
