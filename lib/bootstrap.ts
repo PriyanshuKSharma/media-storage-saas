@@ -1,0 +1,77 @@
+import { prisma } from "@/lib/prisma";
+
+let bootstrapped = false;
+
+/**
+ * Ensures Folder and VaultItem tables exist in PostgreSQL so Vercel deployments
+ * self-initialize without manual CLI steps if `prisma db push` hasn't been run yet.
+ */
+export async function ensureDriveSchema(): Promise<void> {
+  if (bootstrapped) return;
+
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "Folder" (
+      "id" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "color" TEXT NOT NULL DEFAULT 'indigo',
+      "parentId" TEXT,
+      "userId" TEXT NOT NULL,
+      "isPublic" BOOLEAN NOT NULL DEFAULT true,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "Folder_pkey" PRIMARY KEY ("id")
+    );
+  `);
+
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "VaultItem" (
+      "id" TEXT NOT NULL,
+      "name" TEXT NOT NULL,
+      "description" TEXT,
+      "mimeType" TEXT NOT NULL DEFAULT 'application/octet-stream',
+      "category" TEXT NOT NULL DEFAULT 'other',
+      "resourceType" TEXT NOT NULL DEFAULT 'raw',
+      "publicId" TEXT NOT NULL,
+      "url" TEXT NOT NULL,
+      "originalSize" TEXT NOT NULL DEFAULT '0',
+      "compressedSize" TEXT NOT NULL DEFAULT '0',
+      "duration" DOUBLE PRECISION NOT NULL DEFAULT 0,
+      "width" INTEGER,
+      "height" INTEGER,
+      "folderId" TEXT,
+      "userId" TEXT NOT NULL,
+      "isStarred" BOOLEAN NOT NULL DEFAULT false,
+      "isTrashed" BOOLEAN NOT NULL DEFAULT false,
+      "trashedAt" TIMESTAMP(3),
+      "isPublic" BOOLEAN NOT NULL DEFAULT true,
+      "downloads" INTEGER NOT NULL DEFAULT 0,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "VaultItem_pkey" PRIMARY KEY ("id")
+    );
+  `);
+
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "Folder_userId_idx" ON "Folder"("userId");`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "Folder_parentId_idx" ON "Folder"("parentId");`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "VaultItem_userId_idx" ON "VaultItem"("userId");`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "VaultItem_folderId_idx" ON "VaultItem"("folderId");`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "VaultItem_category_idx" ON "VaultItem"("category");`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "VaultItem_isTrashed_idx" ON "VaultItem"("isTrashed");`
+  );
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "VaultItem_createdAt_idx" ON "VaultItem"("createdAt");`
+  );
+
+  bootstrapped = true;
+}
