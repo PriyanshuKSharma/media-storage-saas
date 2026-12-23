@@ -677,13 +677,13 @@ function DriveWorkspaceInner() {
               <p className="text-xs text-zinc-500 mt-0.5">{error}</p>
             </div>
           </div>
-          <button
+          <div className="flex items-center gap-2"><Link href="/connect" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Connect & Sync Drive</Link><button
             onClick={fetchDrive}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Retry
-          </button>
+          </button></div>
         </div>
       ) : (
         <div className="space-y-6">
