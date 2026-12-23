@@ -10,6 +10,8 @@ import {
   Command,
   User as UserIcon,
   Check,
+  Snowflake,
+  Sparkles,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
