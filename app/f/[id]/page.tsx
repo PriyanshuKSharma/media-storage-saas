@@ -1,15 +1,12 @@
 import Link from "next/link";
 import NebulaLogo from "@/components/NebulaLogo";
+import UniversalFileViewer from "@/components/UniversalFileViewer";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Download,
   Clock,
   HardDrive,
-  FileText,
-  Music,
-  Archive,
-  File as FileIcon,
   Globe,
 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -17,7 +14,6 @@ import {
   calcSavingsPercent,
   formatBytes,
   formatDuration,
-  getOptimizedVideoUrl,
 } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -33,18 +29,12 @@ export default async function PublicFilePage(props: {
   }
 
   const savings = calcSavingsPercent(item.originalSize, item.compressedSize);
-  const isPdf =
-    item.mimeType.toLowerCase().includes("pdf") ||
-    item.name.toLowerCase().endsWith(".pdf");
-  const mediaUrl =
-    item.category === "video"
-      ? getOptimizedVideoUrl(item.publicId, item.url)
-      : item.url;
+  const downloadHref = `/api/drive/${item.id}/content?download=1`;
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#09090B] dark:bg-[#09090B] dark:text-[#FAFAFA]">
       <header className="border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-[#111114]/80 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <NebulaLogo size={30} className="shrink-0" />
             <span className="font-semibold text-sm tracking-tight">
@@ -62,49 +52,20 @@ export default async function PublicFilePage(props: {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-8 space-y-6">
-        <div className="rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-950 shadow-sm flex items-center justify-center min-h-[340px]">
-          {item.category === "video" ? (
-            <video
-              src={mediaUrl}
-              controls
-              playsInline
-              className="w-full max-h-[70vh] object-contain"
-            />
-          ) : item.category === "image" ? (
-            <img
-              src={item.url}
-              alt={item.name}
-              className="max-h-[70vh] max-w-full object-contain"
-            />
-          ) : item.category === "audio" ? (
-            <div className="p-10 w-full max-w-md text-center space-y-5">
-              <div className="w-16 h-16 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center mx-auto">
-                <Music className="w-8 h-8" />
-              </div>
-              <audio src={item.url} controls className="w-full" />
-            </div>
-          ) : isPdf ? (
-            <iframe
-              src={item.url}
-              title={item.name}
-              className="w-full h-[72vh] bg-white"
-            />
-          ) : (
-            <div className="p-12 text-center space-y-3 text-zinc-300">
-              <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto">
-                {item.category === "archive" ? (
-                  <Archive className="w-7 h-7" />
-                ) : item.category === "document" ? (
-                  <FileText className="w-7 h-7" />
-                ) : (
-                  <FileIcon className="w-7 h-7" />
-                )}
-              </div>
-              <p className="text-sm font-medium">{item.name}</p>
-              <p className="text-xs font-mono text-zinc-500">{item.mimeType}</p>
-            </div>
-          )}
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div className="rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-950 shadow-sm min-h-[340px] flex items-center justify-center">
+          <UniversalFileViewer
+            item={{
+              id: item.id,
+              name: item.name,
+              mimeType: item.mimeType,
+              category: item.category,
+              resourceType: item.resourceType,
+              publicId: item.publicId,
+              url: item.url,
+            }}
+            heightClass="h-[74vh]"
+          />
         </div>
 
         <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-6">
@@ -141,10 +102,8 @@ export default async function PublicFilePage(props: {
           </div>
 
           <a
-            href={mediaUrl}
+            href={downloadHref}
             download={item.name}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium shrink-0 transition-colors"
           >
             <Download className="w-4 h-4" />
