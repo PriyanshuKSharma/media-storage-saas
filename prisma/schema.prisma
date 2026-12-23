@@ -33,7 +33,7 @@ model Folder {
   children  Folder[]    @relation("FolderTree")
   items     VaultItem[]
   userId    String
-  isPublic  Boolean     @default(true)
+  isPublic  Boolean     @default(false)
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
 
@@ -61,7 +61,8 @@ model VaultItem {
   isStarred      Boolean   @default(false)
   isTrashed      Boolean   @default(false)
   trashedAt      DateTime?
-  isPublic       Boolean   @default(true)
+  isPublic       Boolean   @default(false)
+  shareRole      String    @default("viewer") // viewer | downloader | commenter | editor
   downloads      Int       @default(0)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
@@ -78,7 +79,7 @@ model UserProfile {
   userId            String   @unique
   planId            String   @default("basic")
   theme             String   @default("dark")
-  defaultVisibility String   @default("public")
+  defaultVisibility String   @default("private")
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 }
