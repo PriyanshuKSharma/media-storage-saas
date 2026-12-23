@@ -27,7 +27,11 @@ import {
   Activity,
   BookOpen,
   Settings,
+  CreditCard,
+  Cloud,
 } from "lucide-react";
+import { getSubscriptionPlan, isSubscriptionPlanId } from "@/lib/subscriptionPlans";
+import { formatBytes } from "@/lib/format";
 import { useTheme } from "@/components/ThemeProvider";
 import CommandPalette from "@/components/CommandPalette";
 import NebulaLogo from "@/components/NebulaLogo";
@@ -43,6 +47,7 @@ const driveNavItems = [
 const opsNavItems = [
   { href: "/connect", icon: Link2, label: "Connect Drive" },
   { href: "/storage", icon: DollarSign, label: "Storage & Costing" },
+  { href: "/pricing", icon: CreditCard, label: "Pricing & Plans" },
   { href: "/activity", icon: Activity, label: "Activity Log" },
 ];
 
@@ -65,6 +70,32 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [usedBytes, setUsedBytes] = useState<number>(0);
+  const [planId, setPlanId] = useState<string>("basic");
+
+  useEffect(() => {
+    const syncPlan = () => {
+      const saved = window.localStorage.getItem("nv-subscription-plan");
+      if (isSubscriptionPlanId(saved)) setPlanId(saved);
+    };
+    syncPlan();
+    window.addEventListener("nv-plan-updated", syncPlan);
+    fetch("/api/drive?view=global")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.stats?.totalCompressedBytes !== undefined) {
+          setUsedBytes(Number(data.stats.totalCompressedBytes) || 0);
+        }
+      })
+      .catch(() => {});
+    return () => window.removeEventListener("nv-plan-updated", syncPlan);
+  }, [pathname]);
+
+  const activePlan = getSubscriptionPlan(planId);
+  const quotaPct = Math.min(
+    100,
+    activePlan.quotaBytes > 0 ? (usedBytes / activePlan.quotaBytes) * 100 : 0
+  );
 
   useEffect(() => {
     const saved = window.localStorage.getItem("nv-sidebar-collapsed");
@@ -249,6 +280,38 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
+        {/* Google Drive-style Storage Quota Meter */}
+        {!collapsed && (
+          <div className="px-3.5 py-3 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-2">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-300">
+                <Cloud className="w-3.5 h-3.5 text-indigo-500" />
+                Storage ({activePlan.name})
+              </span>
+              <span className="font-mono text-zinc-500">
+                {quotaPct.toFixed(1)}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-indigo-500 transition-all"
+                style={{ width: `${Math.max(quotaPct, usedBytes > 0 ? 2 : 0)}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[10px] text-zinc-500">
+              <span>
+                {formatBytes(usedBytes)} of {activePlan.quotaLabel}
+              </span>
+              <Link
+                href="/pricing"
+                className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                Upgrade
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* Collapse Button */}
         <div className="hidden lg:flex px-2.5 py-2 border-t border-zinc-200/80 dark:border-zinc-800/80">
           <button
@@ -360,8 +423,28 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto">
-          <div className="w-full px-4 sm:px-6 lg:px-8 py-6">{children}</div>
+        <main className="flex-1 overflow-y-auto flex flex-col">
+          <div className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">{children}</div>
+          <footer className="mt-auto border-t border-zinc-200/80 dark:border-zinc-800/80 px-4 sm:px-6 lg:px-8 py-4 text-[11px] text-zinc-500 dark:text-zinc-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span>© 2026 Nebula Cloud Platform · Nebula Vault Global Drive</span>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/pricing" className="hover:text-indigo-500 transition-colors">
+                Pricing
+              </Link>
+              <Link href="/help-center" className="hover:text-indigo-500 transition-colors">
+                Help Center
+              </Link>
+              <Link href="/privacy-policy" className="hover:text-indigo-500 transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="/terms-of-service" className="hover:text-indigo-500 transition-colors">
+                Terms of Service
+              </Link>
+              <Link href="/contact-us" className="hover:text-indigo-500 transition-colors">
+                Contact Us
+              </Link>
+            </div>
+          </footer>
         </main>
       </div>
 
