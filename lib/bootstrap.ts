@@ -3,8 +3,8 @@ import { prisma } from "@/lib/prisma";
 let bootstrapped = false;
 
 /**
- * Ensures Folder and VaultItem tables exist in PostgreSQL so Vercel deployments
- * self-initialize without manual CLI steps if `prisma db push` hasn't been run yet.
+ * Ensures Folder, VaultItem, and UserProfile tables exist in PostgreSQL so
+ * Vercel deployments self-initialize without manual CLI steps.
  */
 export async function ensureDriveSchema(): Promise<void> {
   if (bootstrapped) return;
@@ -51,6 +51,22 @@ export async function ensureDriveSchema(): Promise<void> {
     );
   `);
 
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "UserProfile" (
+      "id" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "planId" TEXT NOT NULL DEFAULT 'basic',
+      "theme" TEXT NOT NULL DEFAULT 'dark',
+      "defaultVisibility" TEXT NOT NULL DEFAULT 'public',
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "UserProfile_pkey" PRIMARY KEY ("id")
+    );
+  `);
+
+  await prisma.$executeRawUnsafe(
+    `CREATE UNIQUE INDEX IF NOT EXISTS "UserProfile_userId_key" ON "UserProfile"("userId");`
+  );
   await prisma.$executeRawUnsafe(
     `CREATE INDEX IF NOT EXISTS "Folder_userId_idx" ON "Folder"("userId");`
   );
