@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, IBM_Plex_Mono } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import SessionActivityGuard from "@/components/SessionActivityGuard";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -56,7 +57,10 @@ export default function RootLayout({
           <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         </head>
         <body className="font-sans antialiased min-h-screen bg-[#FAFAFA] text-[#09090B] dark:bg-[#09090B] dark:text-[#FAFAFA]">
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <SessionActivityGuard />
+            {children}
+          </ThemeProvider>
         </body>
       </html>
     </ClerkProvider>
