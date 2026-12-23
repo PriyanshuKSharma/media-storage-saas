@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
       originalSize?: string | number;
       compressedSize?: string | number;
       duration?: number;
+      folderId?: string | null;
     };
 
     const title = body.title?.trim();
@@ -67,18 +68,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const video = await prisma.video.create({
-      data: {
-        title,
-        description: body.description?.trim() || null,
-        publicId: body.publicId,
-        url: body.url,
-        originalSize: String(body.originalSize ?? 0),
-        compressedSize: String(body.compressedSize ?? body.originalSize ?? 0),
-        duration: Number(body.duration ?? 0),
-        userId,
-      },
-    });
+    const originalSize = String(body.originalSize ?? 0);
+    const compressedSize = String(body.compressedSize ?? body.originalSize ?? 0);
+    const duration = Number(body.duration ?? 0);
+
+    // Save to both Video table and unified Global Drive VaultItem table
+    const [video] = await Promise.all([
+      prisma.video.create({
+        data: {
+          title,
+          description: body.description?.trim() || null,
+          publicId: body.publicId,
+          url: body.url,
+          originalSize,
+          compressedSize,
+          duration,
+          userId,
+        },
+      }),
+      prisma.vaultItem.create({
+        data: {
+          name: title,
+          description: body.description?.trim() || null,
+          mimeType: "video/mp4",
+          category: "video",
+          resourceType: "video",
+          publicId: body.publicId,
+          url: body.url,
+          originalSize,
+          compressedSize,
+          duration,
+          folderId: body.folderId || null,
+          isPublic: true,
+          userId,
+        },
+      }),
+    ]);
 
     return NextResponse.json(video, { status: 201 });
   } catch (error) {
