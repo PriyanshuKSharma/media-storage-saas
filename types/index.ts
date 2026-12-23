@@ -8,6 +8,8 @@ export type FileCategory =
 
 export type CloudinaryResourceType = "video" | "image" | "raw";
 
+export type ShareRole = "viewer" | "downloader" | "commenter" | "editor";
+
 export interface Video {
   id: string;
   title: string;
@@ -57,6 +59,7 @@ export interface VaultItem {
   isTrashed: boolean;
   trashedAt: string | Date | null;
   isPublic: boolean;
+  shareRole?: ShareRole | string;
   downloads: number;
   createdAt: string | Date;
   updatedAt: string | Date;
