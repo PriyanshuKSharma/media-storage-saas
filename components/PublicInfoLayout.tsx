@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useUser, UserButton } from "@clerk/nextjs";
 import { Moon, Sun, ArrowLeft } from "lucide-react";
 import NebulaLogo from "@/components/NebulaLogo";
 import SiteFooter from "@/components/SiteFooter";
@@ -48,6 +49,7 @@ export default function PublicInfoLayout({
   children,
 }: PublicInfoLayoutProps) {
   const { theme, toggleTheme } = useTheme();
+  const { isLoaded, isSignedIn } = useUser();
   const style = accentStyles[accent];
 
   return (
@@ -91,12 +93,16 @@ export default function PublicInfoLayout({
                 <Moon className="w-4 h-4" />
               )}
             </button>
-            <Link
-              href="/sign-in"
-              className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
-            >
-              Sign In
-            </Link>
+            {isLoaded && isSignedIn ? (
+              <UserButton afterSignOutUrl="/" />
+            ) : (
+              <Link
+                href="/sign-in"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
+              >
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </header>
