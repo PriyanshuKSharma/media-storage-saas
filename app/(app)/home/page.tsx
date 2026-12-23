@@ -26,6 +26,10 @@ import {
   Pencil,
   Sparkles,
   LogIn,
+  Star,
+  Globe,
+  Lock,
+  FolderUp,
 } from "lucide-react";
 import DriveItemCard from "@/components/DriveItemCard";
 import FilePreviewModal from "@/components/FilePreviewModal";
@@ -75,6 +79,9 @@ function DriveWorkspaceInner() {
   const actionParam = searchParams.get("action");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const [items, setItems] = useState<VaultItem[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -350,6 +357,86 @@ function DriveWorkspaceInner() {
     await fetchDrive();
   };
 
+  const handleToggleSelect = (item: VaultItem) => {
+    setSelectedIds((prev) =>
+      prev.includes(item.id)
+        ? prev.filter((id) => id !== item.id)
+        : [...prev, item.id]
+    );
+  };
+
+  const handleDuplicateItem = async (item: VaultItem) => {
+    try {
+      await axios.post("/api/drive", {
+        name: `Copy of ${item.name}`,
+        description: item.description,
+        category: item.category,
+        mimeType: item.mimeType,
+        resourceType: item.resourceType,
+        publicId: item.publicId,
+        url: item.url,
+        originalSize: item.originalSize,
+        compressedSize: item.compressedSize,
+        duration: item.duration,
+        isPublic: item.isPublic,
+        folderId: item.folderId,
+      });
+      await fetchDrive();
+    } catch {
+      setError("Failed to make a copy of this file.");
+    }
+  };
+
+  const handleTogglePublicItem = async (item: VaultItem) => {
+    try {
+      await axios.patch(`/api/drive/${item.id}`, { isPublic: !item.isPublic });
+      await fetchDrive();
+    } catch {
+      setError("Failed to update file visibility.");
+    }
+  };
+
+  const handleBulkAction = async (
+    action: "star" | "public" | "private" | "trash" | "delete"
+  ) => {
+    if (selectedIds.length === 0) return;
+    setBulkBusy(true);
+    try {
+      await Promise.all(
+        selectedIds.map((id) => {
+          if (action === "delete") return axios.delete(`/api/drive/${id}`);
+          if (action === "star")
+            return axios.patch(`/api/drive/${id}`, { isStarred: true });
+          if (action === "public")
+            return axios.patch(`/api/drive/${id}`, { isPublic: true });
+          if (action === "private")
+            return axios.patch(`/api/drive/${id}`, { isPublic: false });
+          return axios.patch(`/api/drive/${id}`, { isTrashed: true });
+        })
+      );
+      setSelectedIds([]);
+      await fetchDrive();
+    } catch {
+      setError("Some selected items could not be updated.");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
+  const handleEmptyTrash = async () => {
+    if (items.length === 0) return;
+    setBulkBusy(true);
+    try {
+      await Promise.all(items.map((item) => axios.delete(`/api/drive/${item.id}`)));
+      setSelectedIds([]);
+      await fetchDrive();
+    } catch {
+      setError("Failed to empty trash.");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
   const handleDownload = async (item: VaultItem) => {
     const url =
       item.category === "video"
@@ -412,6 +499,17 @@ function DriveWorkspaceInner() {
           }
         }}
         className="hidden"
+      />
+      <input
+        ref={folderInputRef}
+        type="file"
+        multiple
+        {...({ webkitdirectory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files) handleUploadFiles(e.target.files);
+          e.target.value = "";
+        }}
       />
 
       {/* Full-Page Dropzone Overlay */}
@@ -567,6 +665,101 @@ function DriveWorkspaceInner() {
             <button
               onClick={() => setLayout("grid")}
               className={`p-1.5 rounded-md transition-colors ${
+      {/* Trash Banner */}
+      {view === "trash" && items.length > 0 && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-amber-800 dark:text-amber-200">
+            Items in Trash can be restored or permanently removed.
+          </span>
+          <button
+            type="button"
+            disabled={bulkBusy}
+            onClick={handleEmptyTrash}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-semibold disabled:opacity-50"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            Empty Trash ({items.length})
+          </button>
+        </div>
+      )}
+
+      {/* Google Drive-style Bulk Selection Action Bar */}
+      {selectedIds.length > 0 && (
+        <div className="sticky top-2 z-20 rounded-xl border border-indigo-500/40 bg-indigo-600 text-white px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3">
+            <span className="font-semibold font-mono">
+              {selectedIds.length} selected
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedIds(items.map((i) => i.id))}
+              className="underline opacity-90 hover:opacity-100"
+            >
+              Select all ({items.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIds([])}
+              className="opacity-80 hover:opacity-100"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {view !== "trash" ? (
+              <>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => handleBulkAction("star")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
+                >
+                  <Star className="w-3.5 h-3.5" />
+                  Star
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => handleBulkAction("public")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  Public
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => handleBulkAction("private")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  Private
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => handleBulkAction("trash")}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/80 hover:bg-red-500"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Trash
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => handleBulkAction("delete")}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/80 hover:bg-red-500"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete Forever
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
                 layout === "grid"
                   ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100"
                   : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -610,6 +803,18 @@ function DriveWorkspaceInner() {
               >
                 <UploadCloud className="w-3.5 h-3.5" />
                 Upload Files
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user) router.push("/sign-in");
+                  else folderInputRef.current?.click();
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-xs font-medium hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
+                title="Upload an entire folder"
+              >
+                <FolderUp className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden sm:inline">Folder</span>
               </button>
             </>
           )}
@@ -809,6 +1014,10 @@ function DriveWorkspaceInner() {
                         handleUpdateItem(it.id, { isTrashed: !it.isTrashed })
                       }
                       onDeleteForever={handleDeleteForever}
+                      selected={selectedIds.includes(item.id)}
+                      onToggleSelect={handleToggleSelect}
+                      onDuplicate={handleDuplicateItem}
+                      onTogglePublic={handleTogglePublicItem}
                     />
                   ))}
                 </div>
@@ -838,6 +1047,10 @@ function DriveWorkspaceInner() {
                         handleUpdateItem(it.id, { isTrashed: !it.isTrashed })
                       }
                       onDeleteForever={handleDeleteForever}
+                      selected={selectedIds.includes(item.id)}
+                      onToggleSelect={handleToggleSelect}
+                      onDuplicate={handleDuplicateItem}
+                      onTogglePublic={handleTogglePublicItem}
                     />
                   ))}
                 </div>
