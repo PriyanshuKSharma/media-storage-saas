@@ -44,7 +44,6 @@ import {
   detectFileCategory,
   detectResourceType,
   formatBytes,
-  getOptimizedVideoUrl,
 } from "@/lib/format";
 
 type SortKey = "newest" | "oldest" | "name" | "size";
@@ -438,26 +437,14 @@ function DriveWorkspaceInner() {
   };
 
   const handleDownload = async (item: VaultItem) => {
-    const url =
-      item.category === "video"
-        ? getOptimizedVideoUrl(item.publicId, item.url)
-        : item.url;
+    const downloadUrl = `/api/drive/${item.id}/content?download=1`;
     axios.patch(`/api/drive/${item.id}`, { incrementDownload: true }).catch(() => {});
-    try {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Download error");
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = item.name;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(blobUrl);
-    } catch {
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.download = item.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
   };
 
   const quotaPct = Math.min(
