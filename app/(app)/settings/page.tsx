@@ -96,6 +96,52 @@ export default function SettingsPage() {
             </span>
             {theme === "light" && <Check className="w-4 h-4 text-indigo-500" />}
           </button>
+          <button
+            onClick={() => setTheme("christmas")}
+            className={`flex items-center justify-between p-4 rounded-xl border text-left transition-colors ${
+              theme === "christmas"
+                ? "border-emerald-500 bg-emerald-500/10"
+                : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Snowflake className="w-5 h-5 text-emerald-400" />
+              <div>
+                <p className="text-sm font-medium">Christmas Noel</p>
+                <p className="text-xs text-zinc-500">
+                  Interactive snowfall &amp; twinkling lights
+                </p>
+              </div>
+            </div>
+            {theme === "christmas" && (
+              <span className="text-[11px] font-mono text-emerald-400">
+                Active
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setTheme("interactive")}
+            className={`flex items-center justify-between p-4 rounded-xl border text-left transition-colors ${
+              theme === "interactive"
+                ? "border-cyan-500 bg-cyan-500/10"
+                : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-cyan-400" />
+              <div>
+                <p className="text-sm font-medium">Nebula Interactive</p>
+                <p className="text-xs text-zinc-500">
+                  Live particle constellation &amp; cursor glow
+                </p>
+              </div>
+            </div>
+            {theme === "interactive" && (
+              <span className="text-[11px] font-mono text-cyan-400">
+                Active
+              </span>
+            )}
+          </button>
         </div>
       </section>
 
