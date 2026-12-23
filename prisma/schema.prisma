@@ -72,3 +72,13 @@ model VaultItem {
   @@index([isTrashed])
   @@index([createdAt])
 }
+
+model UserProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  planId            String   @default("basic")
+  theme             String   @default("dark")
+  defaultVisibility String   @default("public")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
