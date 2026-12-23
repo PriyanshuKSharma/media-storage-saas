@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
         name,
         parentId: body.parentId || null,
         color: body.color || "indigo",
-        isPublic: body.isPublic ?? true,
+        isPublic: body.isPublic ?? false,
         userId,
       },
       include: {
