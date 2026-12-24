@@ -77,7 +77,13 @@ model VaultItem {
 model UserProfile {
   id                String   @id @default(cuid())
   userId            String   @unique
+  email             String?
+  displayName       String?
+  role              String   @default("user") // user | admin
   planId            String   @default("basic")
+  customQuotaBytes  String?
+  isSuspended       Boolean  @default(false)
+  notes             String?
   theme             String   @default("dark")
   defaultVisibility String   @default("private")
   createdAt         DateTime @default(now())
