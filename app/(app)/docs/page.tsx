@@ -43,7 +43,7 @@ const endpoints = [
 
 export default function DocsPage() {
   return (
-    <div className="space-y-8 max-w-5xl">
+    <div className="w-full max-w-6xl mx-auto space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-mono uppercase tracking-wider text-indigo-500">
