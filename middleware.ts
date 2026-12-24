@@ -18,6 +18,7 @@ const isPublicRoute = createRouteMatcher([
   "/sign-up(.*)",
   "/video/(.*)",
   "/f/(.*)",
+  "/hq(.*)",
 ]);
 
 const isPublicApiRoute = createRouteMatcher([
@@ -27,9 +28,35 @@ const isPublicApiRoute = createRouteMatcher([
   "/api/folders(.*)",
 ]);
 
+const isPublicPostApiRoute = createRouteMatcher([
+  "/api/drive/sync",
+  "/api/telemetry/visit",
+  "/api/webhooks/razorpay",
+  "/api/webhooks/stripe",
+]);
+
 export default clerkMiddleware(async (auth, req) => {
-  const { userId } = await auth();
   const currentUrl = new URL(req.url);
+
+  // Redirect legacy /admin URLs cleanly to the standalone Nebula HQ console
+  if (
+    currentUrl.pathname === "/admin" ||
+    currentUrl.pathname.startsWith("/admin/")
+  ) {
+    return NextResponse.redirect(new URL("/hq", req.url));
+  }
+
+  // Nebula HQ (/hq and /api/hq) uses its own independent database-backed
+  // multi-admin scrypt + TOTP 2FA authentication — never gated by Clerk.
+  if (
+    currentUrl.pathname === "/hq" ||
+    currentUrl.pathname.startsWith("/hq/") ||
+    currentUrl.pathname.startsWith("/api/hq/")
+  ) {
+    return NextResponse.next();
+  }
+
+  const { userId } = await auth();
   const isApiRequest = currentUrl.pathname.startsWith("/api");
   const isAuthPage =
     currentUrl.pathname.startsWith("/sign-in") ||
@@ -42,9 +69,8 @@ export default clerkMiddleware(async (auth, req) => {
   if (!userId) {
     if (isApiRequest) {
       const isPublicGet = isPublicApiRoute(req) && req.method === "GET";
-      const isDriveSync =
-        currentUrl.pathname === "/api/drive/sync" && req.method === "POST";
-      if (!isPublicGet && !isDriveSync) {
+      const isPublicPost = isPublicPostApiRoute(req) && req.method === "POST";
+      if (!isPublicGet && !isPublicPost) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
     } else if (!isPublicRoute(req)) {
