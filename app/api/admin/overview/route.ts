@@ -188,8 +188,8 @@ export async function GET() {
 
     for (const u of users) {
       const plan = getSubscriptionPlan(u.planId);
-      estimatedMrrInr += plan.priceInr;
-      estimatedMrrUsd += plan.priceUsd;
+      estimatedMrrInr += plan.price.inr;
+      estimatedMrrUsd += plan.price.usd;
       if (u.isSuspended) suspendedCount += 1;
       if (u.role === "admin") adminCount += 1;
     }
