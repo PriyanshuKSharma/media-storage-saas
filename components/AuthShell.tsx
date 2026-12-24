@@ -115,7 +115,7 @@ export default function AuthShell({ mode, children }: AuthShellProps) {
         <div className="relative z-10 rounded-xl border border-zinc-800 bg-[#13131A]/90 p-4 flex items-center justify-between text-xs font-mono text-zinc-400">
           <span className="inline-flex items-center gap-2 text-emerald-400">
             <ShieldCheck className="w-4 h-4" />
-            25 GB Free Personal Vault
+            10 GB Free Personal Vault
           </span>
           <MadeInIndiaBadge compact />
         </div>
