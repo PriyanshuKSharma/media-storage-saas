@@ -143,28 +143,107 @@ body {
   }
 }
 
-/* Winter Christmas Noel Theme */
-html.theme-christmas body {
-  background-color: #07110d !important;
-  background-image:
-    radial-gradient(circle at 14% 8%, rgba(220, 38, 38, 0.14), transparent 36%),
-    radial-gradient(circle at 86% 12%, rgba(16, 185, 129, 0.14), transparent 38%),
-    radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.08), transparent 42%);
-  background-attachment: fixed;
+/* ================================
+   LIGHT THEME VARIANTS
+   ================================ */
+
+/* 1. Warm Paper (Soft Ivory Reading Canvas) */
+html.theme-paper {
+  --bg-canvas: #faf7f2;
+  --bg-surface: #fffdf9;
+  --bg-elevated: #f3ede4;
+  --border-subtle: #e5ddd0;
+  --text-primary: #1c1917;
+  --text-muted: #57534e;
 }
 
-html.theme-christmas .dark\:bg-\[\#09090B\],
-html.theme-christmas .bg-\[\#09090B\] {
-  background-color: rgba(7, 17, 13, 0.92) !important;
+html.theme-paper body,
+html.theme-paper .bg-\[\#FAFAFA\] {
+  background-color: #faf7f2 !important;
+  color: #1c1917 !important;
 }
 
-html.theme-christmas .dark\:bg-\[\#111116\],
-html.theme-christmas .dark\:bg-\[\#111114\] {
-  background-color: rgba(12, 26, 20, 0.88) !important;
-  border-color: rgba(52, 211, 153, 0.16) !important;
+html.theme-paper .bg-white,
+html.theme-paper .bg-white\/85 {
+  background-color: #fffdf9 !important;
 }
 
-/* Interactive Nebula Constellation Theme */
+html.theme-paper .bg-zinc-50 {
+  background-color: #f3ede4 !important;
+}
+
+html.theme-paper .border-zinc-200,
+html.theme-paper .border-zinc-200\/90,
+html.theme-paper .border-zinc-200\/80 {
+  border-color: #e5ddd0 !important;
+}
+
+/* 2. Arctic Sky (Cool Daylight Frost) */
+html.theme-glacier {
+  --bg-canvas: #f2f7fc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e8f1fa;
+  --border-subtle: #d5e3f0;
+  --text-primary: #0f172a;
+  --text-muted: #475569;
+}
+
+html.theme-glacier body,
+html.theme-glacier .bg-\[\#FAFAFA\] {
+  background-color: #f2f7fc !important;
+  color: #0f172a !important;
+}
+
+html.theme-glacier .bg-white,
+html.theme-glacier .bg-white\/85 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.theme-glacier .bg-zinc-50 {
+  background-color: #e8f1fa !important;
+}
+
+html.theme-glacier .border-zinc-200,
+html.theme-glacier .border-zinc-200\/90,
+html.theme-glacier .border-zinc-200\/80 {
+  border-color: #d5e3f0 !important;
+}
+
+/* 3. Sage Breeze (Calm Botanical Daylight) */
+html.theme-mint {
+  --bg-canvas: #f3f9f6;
+  --bg-surface: #ffffff;
+  --bg-elevated: #e7f3ec;
+  --border-subtle: #d2e5da;
+  --text-primary: #0f2018;
+  --text-muted: #466052;
+}
+
+html.theme-mint body,
+html.theme-mint .bg-\[\#FAFAFA\] {
+  background-color: #f3f9f6 !important;
+  color: #0f2018 !important;
+}
+
+html.theme-mint .bg-white,
+html.theme-mint .bg-white\/85 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.theme-mint .bg-zinc-50 {
+  background-color: #e7f3ec !important;
+}
+
+html.theme-mint .border-zinc-200,
+html.theme-mint .border-zinc-200\/90,
+html.theme-mint .border-zinc-200\/80 {
+  border-color: #d2e5da !important;
+}
+
+/* ================================
+   DARK INTERACTIVE THEME
+   ================================ */
+
 html.theme-interactive body {
   background-color: #050614 !important;
   background-image:
@@ -176,12 +255,56 @@ html.theme-interactive body {
 
 html.theme-interactive .dark\:bg-\[\#09090B\],
 html.theme-interactive .bg-\[\#09090B\] {
-  background-color: rgba(5, 6, 20, 0.9) !important;
+  background-color: rgba(5, 6, 20, 0.92) !important;
 }
 
 html.theme-interactive .dark\:bg-\[\#111116\],
 html.theme-interactive .dark\:bg-\[\#111114\] {
-  background-color: rgba(12, 14, 34, 0.84) !important;
+  background-color: rgba(12, 14, 34, 0.86) !important;
   border-color: rgba(99, 102, 241, 0.22) !important;
   backdrop-filter: blur(8px);
+}
+
+html.theme-interactive .dark\:bg-\[\#18181B\],
+html.theme-interactive .dark\:bg-zinc-900 {
+  background-color: rgba(16, 20, 48, 0.84) !important;
+  border-color: rgba(99, 102, 241, 0.2) !important;
+}
+
+html.theme-interactive .dark\:hover\:bg-\[\#16161A\]:hover,
+html.theme-interactive .dark\:hover\:bg-zinc-900:hover {
+  background-color: rgba(24, 28, 66, 0.82) !important;
+}
+
+html.theme-interactive .dark\:border-zinc-800,
+html.theme-interactive .dark\:divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(99, 102, 241, 0.18) !important;
+}
+
+/* ================================
+   FESTIVAL OVERLAY: CHRISTMAS
+   (Works on top of ANY Light or Dark theme!)
+   ================================ */
+
+/* Subtle festive ambient glow on Light themes */
+html.festival-christmas:not(.dark) body {
+  background-image:
+    radial-gradient(circle at 12% 6%, rgba(220, 38, 38, 0.08), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.09), transparent 36%),
+    radial-gradient(circle at 50% 94%, rgba(245, 158, 11, 0.07), transparent 40%) !important;
+  background-attachment: fixed;
+}
+
+/* Festive deep pine-emerald & crimson ambient glow on Dark themes */
+html.festival-christmas.dark body {
+  background-image:
+    radial-gradient(circle at 14% 8%, rgba(220, 38, 38, 0.15), transparent 36%),
+    radial-gradient(circle at 86% 12%, rgba(16, 185, 129, 0.15), transparent 38%),
+    radial-gradient(circle at 50% 92%, rgba(245, 158, 11, 0.09), transparent 42%) !important;
+  background-attachment: fixed;
+}
+
+html.festival-christmas.dark:not(.theme-interactive) .dark\:bg-\[\#111116\],
+html.festival-christmas.dark:not(.theme-interactive) .dark\:bg-\[\#111114\] {
+  border-color: rgba(52, 211, 153, 0.2) !important;
 }
