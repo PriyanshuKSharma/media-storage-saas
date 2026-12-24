@@ -283,10 +283,16 @@ export default function NebulaHqConsole() {
         return;
       }
       const me = (await meRes.json()) as {
+        id?: string;
         email: string;
+        role?: AdminRole;
+        permissions?: Permission[];
         defaultCredentialsWarning: boolean;
       };
+      setAdminId(me.id || "");
       setAdminEmail(me.email);
+      if (me.role) setAdminRole(me.role);
+      if (me.permissions) setAdminPermissions(me.permissions);
       setDefaultCredsWarning(Boolean(me.defaultCredentialsWarning));
 
       const ovRes = await fetch("/api/hq/overview");
