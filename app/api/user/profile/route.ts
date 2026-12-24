@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 import { ensureDriveSchema } from "@/lib/bootstrap";
 import { isSubscriptionPlanId } from "@/lib/subscriptionPlans";
+import { getUserStorageStatus, resolveAdminContext } from "@/lib/admin";
 
 const VALID_BASE_THEMES = [
   "dark",
@@ -38,19 +39,35 @@ export async function GET() {
     }
 
     await ensureDriveSchema();
+    const adminCtx = await resolveAdminContext();
 
     const profile = await prisma.userProfile.upsert({
       where: { userId },
-      update: {},
+      update: {
+        ...(adminCtx.email ? { email: adminCtx.email } : {}),
+        ...(adminCtx.displayName ? { displayName: adminCtx.displayName } : {}),
+        ...(adminCtx.isAdmin ? { role: "admin" } : {}),
+      },
       create: {
         userId,
+        email: adminCtx.email,
+        displayName: adminCtx.displayName,
+        role: adminCtx.isAdmin ? "admin" : "user",
         planId: "basic",
         theme: "dark",
         defaultVisibility: "private",
       },
     });
 
-    return NextResponse.json(profile);
+    const storage = await getUserStorageStatus(userId);
+
+    return NextResponse.json({
+      ...profile,
+      isAdmin: adminCtx.isAdmin || profile.role === "admin",
+      canBootstrapAdmin: adminCtx.canBootstrapAdmin,
+      usedBytes: storage.usedBytes,
+      effectiveQuotaBytes: storage.effectiveQuotaBytes,
+    });
   } catch (error) {
     console.error("Failed to load user profile:", error);
     return NextResponse.json(
@@ -68,6 +85,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     await ensureDriveSchema();
+    const adminCtx = await resolveAdminContext();
 
     const body = (await request.json()) as {
       planId?: string;
@@ -79,7 +97,12 @@ export async function PATCH(request: NextRequest) {
       planId?: string;
       theme?: string;
       defaultVisibility?: string;
+      email?: string | null;
+      displayName?: string | null;
     } = {};
+
+    if (adminCtx.email) updateData.email = adminCtx.email;
+    if (adminCtx.displayName) updateData.displayName = adminCtx.displayName;
 
     if (body.planId && isSubscriptionPlanId(body.planId)) {
       updateData.planId = body.planId;
@@ -99,13 +122,24 @@ export async function PATCH(request: NextRequest) {
       update: updateData,
       create: {
         userId,
+        email: adminCtx.email,
+        displayName: adminCtx.displayName,
+        role: adminCtx.isAdmin ? "admin" : "user",
         planId: updateData.planId || "basic",
         theme: updateData.theme || "dark",
         defaultVisibility: updateData.defaultVisibility || "private",
       },
     });
 
-    return NextResponse.json(profile);
+    const storage = await getUserStorageStatus(userId);
+
+    return NextResponse.json({
+      ...profile,
+      isAdmin: adminCtx.isAdmin || profile.role === "admin",
+      canBootstrapAdmin: adminCtx.canBootstrapAdmin,
+      usedBytes: storage.usedBytes,
+      effectiveQuotaBytes: storage.effectiveQuotaBytes,
+    });
   } catch (error) {
     console.error("Failed to update user profile:", error);
     return NextResponse.json(
