@@ -3,8 +3,9 @@ import { prisma } from "@/lib/prisma";
 let bootstrapped = false;
 
 /**
- * Ensures Folder, VaultItem, and UserProfile tables and admin columns exist
- * in PostgreSQL so Vercel deployments self-initialize without manual CLI steps.
+ * Ensures Folder, VaultItem, UserProfile, PageVisit, FinancialTransaction,
+ * and AdminAuditLog tables exist in PostgreSQL so Vercel deployments
+ * self-initialize without manual CLI steps and stay synced with Nebula HQ.
  */
 export async function ensureDriveSchema(): Promise<void> {
   if (bootstrapped) return;
@@ -118,6 +119,54 @@ export async function ensureDriveSchema(): Promise<void> {
   await prisma.$executeRawUnsafe(
     `ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "notes" TEXT;`
   );
+
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "PageVisit" (
+      "id" TEXT NOT NULL,
+      "path" TEXT NOT NULL,
+      "referrer" TEXT NOT NULL DEFAULT 'direct',
+      "device" TEXT NOT NULL DEFAULT 'desktop',
+      "sessionId" TEXT NOT NULL DEFAULT 'anon',
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "PageVisit_pkey" PRIMARY KEY ("id")
+    );
+  `);
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "PageVisit_createdAt_idx" ON "PageVisit"("createdAt");`
+  );
+
+  // Shared Nebula HQ Finance Ledger & Audit tables for real-time webhook sync
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "FinancialTransaction" (
+      "id" TEXT NOT NULL,
+      "type" TEXT NOT NULL DEFAULT 'revenue',
+      "category" TEXT NOT NULL DEFAULT 'subscription',
+      "description" TEXT NOT NULL,
+      "counterparty" TEXT,
+      "amountInr" DOUBLE PRECISION NOT NULL DEFAULT 0,
+      "paymentMethod" TEXT NOT NULL DEFAULT 'Razorpay / UPI',
+      "status" TEXT NOT NULL DEFAULT 'paid',
+      "invoiceRef" TEXT,
+      "occurredAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "FinancialTransaction_pkey" PRIMARY KEY ("id")
+    );
+  `);
+  await prisma.$executeRawUnsafe(
+    `CREATE INDEX IF NOT EXISTS "FinancialTransaction_invoiceRef_idx" ON "FinancialTransaction"("invoiceRef");`
+  );
+
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "AdminAuditLog" (
+      "id" TEXT NOT NULL,
+      "actorEmail" TEXT NOT NULL,
+      "action" TEXT NOT NULL,
+      "target" TEXT,
+      "details" TEXT,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "AdminAuditLog_pkey" PRIMARY KEY ("id")
+    );
+  `);
 
   bootstrapped = true;
 }
