@@ -108,6 +108,8 @@ export async function PATCH(request: NextRequest) {
       isActive?: boolean;
       newPassword?: string;
       currentPassword?: string;
+      resetTwoFactor?: boolean;
+      resetReason?: string;
     };
 
     // Self-service password change
@@ -149,12 +151,48 @@ export async function PATCH(request: NextRequest) {
       email: string;
       role: string;
       isActive: boolean;
-    }>(`SELECT "id", "email", "role", "isActive" FROM "AdminAccount" WHERE "id" = $1 LIMIT 1`, [
+      totpEnabled: boolean;
+    }>(`SELECT "id", "email", "role", "isActive", "totpEnabled" FROM "AdminAccount" WHERE "id" = $1 LIMIT 1`, [
       body.id,
     ]);
     const target = targetRes.rows[0];
     if (!target) {
       return NextResponse.json({ error: "Admin account not found." }, { status: 404 });
+    }
+
+    // Founder emergency 2FA reset override for locked-out team admins
+    if (body.resetTwoFactor) {
+      if (target.id === auth.session.id) {
+        return NextResponse.json(
+          { error: "Use your own 2FA settings (with password & code) to disable your own 2FA." },
+          { status: 400 }
+        );
+      }
+      if (!target.totpEnabled) {
+        return NextResponse.json(
+          { error: "2FA is not currently enabled for this admin account." },
+          { status: 400 }
+        );
+      }
+      await pool.query(
+        `UPDATE "AdminAccount"
+         SET "totpEnabled" = false,
+             "totpSecretEnc" = NULL,
+             "totpBackupCodes" = NULL,
+             "updatedAt" = NOW()
+         WHERE "id" = $1`,
+        [target.id]
+      );
+      const cleanReason = (body.resetReason || "").trim().slice(0, 200);
+      await recordAuditLog(
+        auth.session.email,
+        "ADMIN_2FA_RESET_BY_FOUNDER",
+        target.email,
+        cleanReason
+          ? `Founder cleared TOTP 2FA & backup codes — Reason: ${cleanReason}`
+          : "Founder cleared TOTP 2FA & backup codes for locked-out admin"
+      );
+      return NextResponse.json({ ok: true, resetTwoFactor: true });
     }
 
     // Prevent demoting or deactivating the last active founder
