@@ -27,6 +27,7 @@ import {
   Settings,
   CreditCard,
   Cloud,
+  ShieldCheck,
 } from "lucide-react";
 import { getSubscriptionPlan, isSubscriptionPlanId } from "@/lib/subscriptionPlans";
 import { formatBytes } from "@/lib/format";
@@ -70,6 +71,8 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [usedBytes, setUsedBytes] = useState<number>(0);
   const [planId, setPlanId] = useState<string>("basic");
+  const [customQuotaBytes, setCustomQuotaBytes] = useState<number | null>(null);
+  const [showAdminNav, setShowAdminNav] = useState<boolean>(false);
 
   useEffect(() => {
     const syncPlan = () => {
@@ -86,13 +89,30 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
         }
       })
       .catch(() => {});
+    fetch("/api/user/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((profile) => {
+        if (!profile) return;
+        if (profile.planId && isSubscriptionPlanId(profile.planId)) {
+          setPlanId(profile.planId);
+        }
+        if (profile.effectiveQuotaBytes) {
+          setCustomQuotaBytes(Number(profile.effectiveQuotaBytes));
+        }
+        if (profile.usedBytes !== undefined) {
+          setUsedBytes(Number(profile.usedBytes) || 0);
+        }
+        setShowAdminNav(Boolean(profile.isAdmin || profile.canBootstrapAdmin));
+      })
+      .catch(() => {});
     return () => window.removeEventListener("nv-plan-updated", syncPlan);
   }, [pathname]);
 
   const activePlan = getSubscriptionPlan(planId);
+  const effectiveQuota = customQuotaBytes ?? activePlan.quotaBytes;
   const quotaPct = Math.min(
     100,
-    activePlan.quotaBytes > 0 ? (usedBytes / activePlan.quotaBytes) * 100 : 0
+    effectiveQuota > 0 ? (usedBytes / effectiveQuota) * 100 : 0
   );
 
   useEffect(() => {
@@ -127,6 +147,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   else if (pathname === "/social-share") headerTitle = "Social Share Studio";
   else if (pathname === "/docs") headerTitle = "Documentation";
   else if (pathname === "/settings") headerTitle = "Workspace Settings";
+  else if (pathname === "/admin") headerTitle = "Admin Control Center";
   else if (pathname === "/home") {
     const found = driveNavItems.find((i) => i.view === activeView);
     headerTitle = found ? found.label : "Global Drive";
@@ -275,6 +296,21 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            {showAdminNav && (
+              <Link
+                href="/admin"
+                onClick={() => setMobileOpen(false)}
+                title={collapsed ? "Admin Console" : undefined}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                  pathname === "/admin"
+                    ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800/60"
+                } ${collapsed ? "justify-center px-0" : ""}`}
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0 text-indigo-500" />
+                {!collapsed && <span className="truncate">Admin Console</span>}
+              </Link>
+            )}
           </div>
         </nav>
 
@@ -298,7 +334,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex items-center justify-between text-[10px] text-zinc-500">
               <span>
-                {formatBytes(usedBytes)} of {activePlan.quotaLabel}
+                {formatBytes(usedBytes)} of {customQuotaBytes ? formatBytes(customQuotaBytes) : activePlan.quotaLabel}
               </span>
               <Link
                 href="/pricing"
