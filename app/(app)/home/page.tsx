@@ -225,7 +225,7 @@ function DriveWorkspaceInner() {
 
         const signRes = await axios.post<CloudinarySignResponse>(
           "/api/cloudinary-sign",
-          { resourceType, scope: "drive" }
+          { resourceType, scope: "drive", fileSize: file.size }
         );
         const { timestamp, signature, folder, apiKey, cloudName } = signRes.data;
 
