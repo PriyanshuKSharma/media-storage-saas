@@ -4,8 +4,31 @@ import { prisma } from "@/lib/prisma";
 import { ensureDriveSchema } from "@/lib/bootstrap";
 import { isSubscriptionPlanId } from "@/lib/subscriptionPlans";
 
-const VALID_THEMES = ["dark", "light", "christmas", "interactive"] as const;
+const VALID_BASE_THEMES = [
+  "dark",
+  "light",
+  "paper",
+  "glacier",
+  "mint",
+  "interactive",
+] as const;
+const VALID_FESTIVALS = ["none", "christmas"] as const;
 const VALID_VISIBILITY = ["public", "private"] as const;
+
+function isValidThemeValue(val: string): boolean {
+  if (val === "christmas") return true;
+  const parts = val.split("+");
+  if (parts.length === 1) {
+    return (VALID_BASE_THEMES as readonly string[]).includes(parts[0]);
+  }
+  if (parts.length === 2) {
+    return (
+      (VALID_BASE_THEMES as readonly string[]).includes(parts[0]) &&
+      (VALID_FESTIVALS as readonly string[]).includes(parts[1])
+    );
+  }
+  return false;
+}
 
 export async function GET() {
   try {
@@ -61,10 +84,7 @@ export async function PATCH(request: NextRequest) {
     if (body.planId && isSubscriptionPlanId(body.planId)) {
       updateData.planId = body.planId;
     }
-    if (
-      body.theme &&
-      (VALID_THEMES as readonly string[]).includes(body.theme)
-    ) {
+    if (body.theme && isValidThemeValue(body.theme)) {
       updateData.theme = body.theme;
     }
     if (
