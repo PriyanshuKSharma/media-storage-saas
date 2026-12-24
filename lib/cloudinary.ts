@@ -18,7 +18,9 @@ export function getCloudinary() {
   return cloudinary;
 }
 
-export function createUploadSignature(paramsToSign: Record<string, string | number>) {
+export function createUploadSignature(
+  paramsToSign: Record<string, string | number>
+) {
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -35,4 +37,16 @@ export function createUploadSignature(paramsToSign: Record<string, string | numb
     apiKey,
     cloudName,
   };
+}
+
+export async function destroyCloudinaryAsset(
+  publicId: string,
+  resourceType: "image" | "video" | "raw" = "raw"
+): Promise<void> {
+  if (!publicId || !isCloudinaryConfigured()) return;
+  const cld = getCloudinary();
+  await cld.uploader.destroy(publicId, {
+    resource_type: resourceType,
+    invalidate: true,
+  });
 }
