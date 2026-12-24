@@ -33,11 +33,22 @@ export const metadata: Metadata = {
 const themeInitScript = `
 (function() {
   try {
-    var t = localStorage.getItem('nv-theme');
-    if (t !== 'light') document.documentElement.classList.add('dark');
-    if (t === 'christmas') document.documentElement.classList.add('theme-christmas');
-    if (t === 'interactive') document.documentElement.classList.add('theme-interactive');
-    if (t) document.documentElement.dataset.theme = t;
+    var raw = localStorage.getItem('nv-theme') || 'dark';
+    var fest = localStorage.getItem('nv-festival') || 'none';
+    if (raw === 'christmas') { raw = 'dark'; fest = 'christmas'; }
+    var parts = raw.split('+');
+    var t = parts[0] || 'dark';
+    if (parts[1]) fest = parts[1];
+    var isLight = t === 'light' || t === 'paper' || t === 'glacier' || t === 'mint';
+    var root = document.documentElement;
+    root.classList.toggle('dark', !isLight);
+    if (t === 'paper') root.classList.add('theme-paper');
+    if (t === 'glacier') root.classList.add('theme-glacier');
+    if (t === 'mint') root.classList.add('theme-mint');
+    if (t === 'interactive') root.classList.add('theme-interactive');
+    if (fest === 'christmas') root.classList.add('festival-christmas');
+    root.dataset.theme = t;
+    root.dataset.festival = fest;
   } catch (e) {
     document.documentElement.classList.add('dark');
   }
