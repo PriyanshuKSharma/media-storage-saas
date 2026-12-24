@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   Shield,
   ShieldCheck,
+  ShieldOff,
   Smartphone,
   UserPlus,
   KeyRound,
@@ -75,6 +76,8 @@ export default function AdminAccessPanel({
   const [freshBackupCodes, setFreshBackupCodes] = useState<string[] | null>(null);
   const [disablePassword, setDisablePassword] = useState("");
   const [disableCode, setDisableCode] = useState("");
+  const [resetTarget, setResetTarget] = useState<AdminAccountRow | null>(null);
+  const [resetReason, setResetReason] = useState("");
 
   const loadAdmins = useCallback(async () => {
     setLoading(true);
@@ -255,6 +258,39 @@ export default function AdminAccessPanel({
     onChanged?.();
   };
 
+  const confirmFounder2faReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetTarget) return;
+    setSubmitting(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/hq/admins", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: resetTarget.id,
+          resetTwoFactor: true,
+          resetReason,
+        }),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setNotice({ type: "err", text: json.error || "2FA reset failed." });
+        return;
+      }
+      setNotice({
+        type: "ok",
+        text: `2FA reset for ${resetTarget.email} and logged to Admin Audit Log.`,
+      });
+      setResetTarget(null);
+      setResetReason("");
+      await loadAdmins();
+      onChanged?.();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const deleteAdmin = async (id: string) => {
     setNotice(null);
     const res = await fetch(`/api/hq/admins?id=${encodeURIComponent(id)}`, {
@@ -431,7 +467,6 @@ export default function AdminAccessPanel({
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                 <div className="md:col-span-4 flex flex-col items-center gap-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={setupQr}
                     alt="Nebula HQ 2FA QR Code"
@@ -632,6 +667,56 @@ export default function AdminAccessPanel({
         </form>
       )}
 
+      {resetTarget && canManageAdmins && (
+        <form
+          onSubmit={confirmFounder2faReset}
+          className="m-4 p-4 rounded-xl border border-amber-500/35 bg-amber-500/10 space-y-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+              <ShieldOff className="w-4 h-4" />
+              Founder 2FA Reset Override — {resetTarget.name} ({resetTarget.email})
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setResetTarget(null);
+                setResetReason("");
+              }}
+              className="text-[11px] text-zinc-400 hover:text-zinc-200"
+            >
+              Cancel
+            </button>
+          </div>
+          <p className="text-[11px] text-zinc-400">
+            This immediately disables TOTP 2FA and invalidates all backup codes for this
+            admin so they can sign in with their password and re-enroll. Recorded in
+            Admin Audit Log.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              placeholder="Audit reason (optional, e.g. Lost phone / locked out)"
+              value={resetReason}
+              onChange={(e) => setResetReason(e.target.value)}
+              className="flex-1 min-w-[220px] px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] text-xs"
+            />
+            <button
+              type="submit"
+              disabled={submitting}
+              className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold flex items-center gap-1.5"
+            >
+              {submitting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <ShieldOff className="w-3.5 h-3.5" />
+              )}
+              Confirm Reset 2FA
+            </button>
+          </div>
+        </form>
+      )}
+
       <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
         {loading ? (
           <div className="p-6 text-center text-xs text-zinc-500">
@@ -702,6 +787,19 @@ export default function AdminAccessPanel({
 
                   {canManageAdmins && !isSelf && (
                     <>
+                      {adm.totpEnabled && (
+                        <button
+                          onClick={() => {
+                            setResetTarget(adm);
+                            setResetReason("");
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 text-[11px]"
+                          title="Founder override: reset 2FA for locked-out admin"
+                        >
+                          <ShieldOff className="w-3 h-3" />
+                          Reset 2FA
+                        </button>
+                      )}
                       <button
                         onClick={() =>
                           updateAdmin(adm.id, { isActive: !adm.isActive })
