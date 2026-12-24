@@ -3,8 +3,8 @@ import { prisma } from "@/lib/prisma";
 let bootstrapped = false;
 
 /**
- * Ensures Folder, VaultItem, and UserProfile tables exist in PostgreSQL so
- * Vercel deployments self-initialize without manual CLI steps.
+ * Ensures Folder, VaultItem, and UserProfile tables and admin columns exist
+ * in PostgreSQL so Vercel deployments self-initialize without manual CLI steps.
  */
 export async function ensureDriveSchema(): Promise<void> {
   if (bootstrapped) return;
@@ -56,7 +56,13 @@ export async function ensureDriveSchema(): Promise<void> {
     CREATE TABLE IF NOT EXISTS "UserProfile" (
       "id" TEXT NOT NULL,
       "userId" TEXT NOT NULL,
+      "email" TEXT,
+      "displayName" TEXT,
+      "role" TEXT NOT NULL DEFAULT 'user',
       "planId" TEXT NOT NULL DEFAULT 'basic',
+      "customQuotaBytes" TEXT,
+      "isSuspended" BOOLEAN NOT NULL DEFAULT false,
+      "notes" TEXT,
       "theme" TEXT NOT NULL DEFAULT 'dark',
       "defaultVisibility" TEXT NOT NULL DEFAULT 'private',
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -90,8 +96,27 @@ export async function ensureDriveSchema(): Promise<void> {
     `CREATE INDEX IF NOT EXISTS "VaultItem_createdAt_idx" ON "VaultItem"("createdAt");`
   );
 
+  // Idempotent column migrations for existing Neon databases
   await prisma.$executeRawUnsafe(
     `ALTER TABLE "VaultItem" ADD COLUMN IF NOT EXISTS "shareRole" TEXT NOT NULL DEFAULT 'viewer';`
+  );
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "email" TEXT;`
+  );
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "displayName" TEXT;`
+  );
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "role" TEXT NOT NULL DEFAULT 'user';`
+  );
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "customQuotaBytes" TEXT;`
+  );
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "isSuspended" BOOLEAN NOT NULL DEFAULT false;`
+  );
+  await prisma.$executeRawUnsafe(
+    `ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "notes" TEXT;`
   );
 
   bootstrapped = true;
