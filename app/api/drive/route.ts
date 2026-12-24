@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       itemWhere.isStarred = true;
     } else if (view === "trash" && userId) {
       itemWhere.userId = userId;
-    } else if (view === "recent") {
+    } else if (view === "recent" || view === "all") {
       itemWhere.OR = userId
         ? [{ isPublic: true }, { userId }]
         : [{ isPublic: true }];
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
       prisma.vaultItem.findMany({
         where: itemWhere,
         orderBy,
-        take: view === "recent" ? 30 : 200,
+        take: view === "recent" ? 30 : view === "all" ? 500 : 200,
       }),
       showFolders
         ? prisma.folder.findMany({
